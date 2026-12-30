@@ -69,6 +69,8 @@ test("visual editing, inspector, three campaigns, publication, history, photos a
   await expect(inline("questions.items.7.question")).toHaveText("Posso remarcar minha aula?");
   // Explore mode retains working disclosures, while external links stay inside the preview.
   await page.getByRole("button",{name:"Testar navegação",exact:true}).click();
+  // The answers close and the page gets shorter, which can leave the last sheet over the questions: scroll back to them.
+  await frame.locator("[data-stack]:has(#duvidas)").evaluate(node => node.scrollIntoView({block:"start",behavior:"instant"}));
   await frame.locator("#duvidas summary").last().click();
   await expect(frame.getByText("Entre em contato para combinar uma nova data.",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:"Voltar à edição",exact:true}).click();

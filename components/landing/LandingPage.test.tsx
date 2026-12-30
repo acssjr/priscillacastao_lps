@@ -10,7 +10,7 @@ import { LandingPage } from "./LandingPage";
 vi.mock("next/font/local", () => ({ default: () => ({ className: "saans" }) }));
 
 const ids: CampaignId[] = ["forro-do-zero", "forro-evolucao", "forro-roots"];
-const nobody = { nandaLesson: false, nanda: false, gibson: false, bruno: false };
+const nobody = { nandaLesson: false, nanda: false, gibson: false, bruno: false, partner: false };
 const prices = { ...DEFAULT_CATALOG_PRICES, individualSingle: "R$ 131,00", individualPackage: "R$ 477,50", dupla: "R$ 222,00" };
 const show = (id: CampaignId, allowed = authorizations) => render(<LandingPage campaign={getCampaign(id)} prices={prices} allowed={allowed} />);
 const messages = () => screen.getAllByRole("link", { hidden: true }).map((link) => (link as HTMLAnchorElement).href).filter((href) => href.startsWith("https://wa.me/")).map((href) => new URL(href).searchParams.get("text")!);
@@ -97,4 +97,22 @@ it("brings one comment at a time and announces it", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Próximo comentário" }));
   expect(screen.getByText(/^Comentário 2 de 3: Se no on já dá pra aprender/)).toBeInTheDocument();
   expect(document.querySelectorAll('#depoimentos figure[aria-hidden="false"]')).toHaveLength(1);
+});
+
+it("does not repeat what Nanda wrote when her comment is not authorised", () => {
+  show("forro-roots", { ...authorizations, nanda: false });
+  expect(document.body.textContent).not.toMatch(/colocou em prática no baile/);
+});
+
+it("shows Priscilla alone when the dance partner is not authorised", () => {
+  const { container } = show("forro-do-zero", { ...authorizations, partner: false });
+  expect(container.querySelector("#metodo img")).toHaveAttribute("alt", "Priscilla Castão dançando descalça, com o braço estendido");
+});
+
+it("has no way out of the site other than WhatsApp", () => {
+  for (const id of ["forro-do-zero", "forro-evolucao", "forro-roots"] as const) {
+    const { container, unmount } = show(id);
+    expect([...container.querySelectorAll("a")].map((link) => link.getAttribute("href")!).filter((href) => /^https?:/.test(href) && !href.startsWith("https://wa.me/"))).toEqual([]);
+    unmount();
+  }
 });

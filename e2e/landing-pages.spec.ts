@@ -56,6 +56,22 @@ test("every control reached with Tab is visible and shows focus without an outer
   expect(problems).toEqual([]);
 });
 
+test("on the first visit the cookie notice never covers the contact, and nothing jumps", async ({ browser, baseURL }) => {
+  for (const path of pages) for (const [width, height] of [[360, 560], [360, 640], [360, 800], [390, 664], [390, 844], [768, 1024], [1280, 720]]) {
+    const page = await browser.newPage({ baseURL, viewport: { width, height } });
+    await page.goto(path);
+    const notice = page.getByRole("region", { name: "Aviso de cookies" }), contact = page.locator('#inicio a[href*="wa.me"]');
+    await expect(notice).toBeVisible();
+    const before = (await contact.boundingBox())!, box = (await notice.boundingBox())!;
+    expect(before.y + before.height <= box.y || before.x + before.width <= box.x, `${path} at ${width}x${height}`).toBe(true);
+    for (const button of await notice.getByRole("button").all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await notice.getByRole("button", { name: "Recusar" }).click();
+    await expect(notice).toHaveCount(0);
+    expect((await contact.boundingBox())!.y).toBeCloseTo(before.y, 0);
+    await page.close();
+  }
+});
+
 test("old links to the sections still land on them", async ({ page }) => {
   for (const id of ["metodo", "depoimentos", "aulas", "sobre", "duvidas"]) {
     await page.goto("about:blank");

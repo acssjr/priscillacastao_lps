@@ -24,7 +24,7 @@ function flag(width: number, height: number) {
   return `path("M0 ${radius}Q0 0 ${radius} 0L${width - radius} 0Q${width} 0 ${width} ${radius}L${width} ${height - radius}Q${width} ${height} ${width - x} ${height - y}L${middle + x} ${height - notch + y}Q${middle} ${height - notch} ${middle - x} ${height - notch + y}L${x} ${height - y}Q0 ${height} 0 ${height - radius}Z")`;
 }
 
-export function Comments({ quotes, children }: { quotes: Quote[]; children: React.ReactNode }) {
+export function Comments({ quotes }: { quotes: Quote[] }) {
   const editing = useVisualEditing();
   const [turn, setTurn] = useState({ front: 0, leaving: -1, moved: false });
   const [shape, setShape] = useState<string>();
@@ -70,12 +70,9 @@ export function Comments({ quotes, children }: { quotes: Quote[]; children: Reac
       })}
     </div>
     <p className={styles.announce} aria-live="polite">{turn.moved && `Comentário ${front + 1} de ${total}: ${quotes[front].quote} ${quotes[front].name}`}</p>
-    <div className={styles.browse}>
-      {children}
-      {total > 1 && <div>
-        <button type="button" aria-label="Comentário anterior" onClick={() => go(-1)}><ChevronRight /></button>
-        <button type="button" aria-label="Próximo comentário" onClick={() => go(1)}><ChevronRight /></button>
-      </div>}
-    </div>
+    {total > 1 && <div className={styles.browse}>
+      <button type="button" aria-label="Comentário anterior" onClick={() => go(-1)}><ChevronRight /></button>
+      <button type="button" aria-label="Próximo comentário" onClick={() => go(1)}><ChevronRight /></button>
+    </div>}
   </>;
 }

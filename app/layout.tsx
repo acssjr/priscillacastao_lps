@@ -6,6 +6,7 @@ import { CatalogTransition } from "@/components/navigation/CatalogTransition";
 import { Analytics } from "@/components/consent/Analytics";
 import { SEARCH_CONSOLE_TOKEN } from "@/lib/google-analytics";
 import { DEFAULT_SITE_URL } from "@/lib/whatsapp";
+import { CONSENT_KEY } from "@/lib/consent";
 import "./globals.css";
 
 // Not preloaded: the landing pages, /links and /catalogo use Saans, and this one would compete with their first photo.
@@ -37,9 +38,13 @@ export const viewport: Viewport = {
   themeColor: "#864129",
 };
 
+// Runs before the first paint, so the landing cover already leaves room for the cookie notice and nothing jumps when it opens.
+const MARK_FIRST_VISIT = `try{/^(accepted|rejected)$/.test(localStorage.getItem("${CONSENT_KEY}"))||document.documentElement.setAttribute("data-first-visit","")}catch{}`;
+
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth" className={sans.variable}>
+    <html lang="pt-BR" data-scroll-behavior="smooth" className={sans.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: MARK_FIRST_VISIT }} /></head>
       <body>
         <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
         <PageTransition />

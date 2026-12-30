@@ -71,8 +71,8 @@ export function Analytics({ hostname }: { hostname?: string }) {
       {allowed && consent === null && pathname !== "/politica-de-privacidade" && (
         <section className={styles.banner} aria-label="Aviso de cookies">
           <p>
-            Uso o Google para saber quais páginas, botões e anúncios trazem alunos. Ele só liga se você aceitar.{" "}
-            <Link href="/politica-de-privacidade">Política de privacidade</Link>
+            Posso medir visitas, botões e anúncios com o Google? Só liga se você aceitar.{" "}
+            <Link href="/politica-de-privacidade">Privacidade</Link>
           </p>
           <div className={styles.actions}>
             <button type="button" onClick={() => writeConsent("rejected")}>Recusar</button>

@@ -6,15 +6,14 @@ import { saans } from "@/components/brand/fonts";
 import { LoopVideo } from "@/components/brand/LoopVideo";
 import { PageMotion } from "@/components/brand/PageMotion";
 import { CmsText } from "@/components/cms/edit-context";
-import { TrackedExternalLink } from "@/components/ui/TrackedExternalLink";
 import { authorizations, type Authorizations } from "@/content/landing-pages/authorizations";
 import { pageLayout } from "@/content/landing-pages/layout";
 import { fillPrices } from "@/content/landing-pages/prices";
+import { armOut, pair } from "@/content/landing-pages/page-content";
 import type { CampaignId } from "@/content/landing-pages/registry";
 import type { LandingCampaign } from "@/content/landing-pages/schema";
 import { parsePrice, shortPrice } from "@/lib/analytics";
 import type { CatalogPricingSettings } from "@/lib/booking-settings";
-import { DEFAULT_INSTAGRAM_URL } from "@/lib/whatsapp";
 import { CampaignPhoto } from "./CampaignPhoto";
 import { Comments } from "./Comments";
 import { Contact, contactUrl } from "./Contact";
@@ -59,7 +58,8 @@ export function LandingPage({ campaign, prices, allowed = authorizations }: Prop
     <div className={styles.film}><LoopVideo src="/videos/aula-roots" poster="/images/marca/aula-roots.webp" label="primeira aula de roots de Nanda" /></div>
     <div className={`${styles.told} ${brand.edge}`} data-hides-contact>
       <h2 id="practice-title"><CmsText field="practice.title" value={practice.title} /></h2>
-      <p><CmsText field="practice.body" value={practice.body} /></p>
+      {/* On the roots page this line repeats what Nanda wrote. */}
+      {(allowed.nanda || !layout.practiceFirst) && <p><CmsText field="practice.body" value={practice.body} /></p>}
       <Contact context={context} content={practice} field="practice" tracking={{ placement: "proof", offer: "a-definir" }} />
     </div>
   </section>;
@@ -99,7 +99,7 @@ export function LandingPage({ campaign, prices, allowed = authorizations }: Prop
     {layout.practiceFirst && practiceBlock}
 
     <section id="metodo" className={styles.roles} aria-labelledby="roles-title" data-hides-contact>
-      <div className={styles.frame}><CampaignPhoto image={roles.image} field="roles.image" sizes="(min-width: 900px) 48vw, 100vw" wide={false} /></div>
+      <div className={styles.frame}><CampaignPhoto image={!allowed.partner && roles.image.src === pair.src ? armOut : roles.image} field="roles.image" sizes="(min-width: 900px) 48vw, 100vw" wide={false} /></div>
       <div className={`${styles.sides} ${brand.edge}`}>
         <div><h2 id="roles-title"><CmsText field="roles.title" value={roles.title} /></h2><p><CmsText field="roles.body" value={roles.body} /></p></div>
         <ul>{roles.options.map((option, index) => <li key={index}><h3><CmsText field={`roles.options.${index}.title`} value={option.title} /></h3><p><CmsText field={`roles.options.${index}.body`} value={option.body} /></p></li>)}</ul>
@@ -111,7 +111,7 @@ export function LandingPage({ campaign, prices, allowed = authorizations }: Prop
     {pile.length > 0 && <section id="depoimentos" className={styles.comments} aria-labelledby="comments-title">
       <div>
         <h2 id="comments-title" className={brand.edge}><CmsText field="comments.title" value={comments.title} /></h2>
-        <Comments quotes={pile}><TrackedExternalLink href={campaign.instagram || DEFAULT_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Ver no Instagram</TrackedExternalLink></Comments>
+        <Comments quotes={pile} />
       </div>
     </section>}
 

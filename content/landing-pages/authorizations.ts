@@ -9,6 +9,8 @@ export const authorizations = {
   nanda: true,
   gibson: true,
   bruno: true,
+  /** The dance partner in the photo of the two sides of the dance (already published). Off: Priscilla alone. */
+  partner: true,
 };
 export type Authorizations = typeof authorizations;
 export type Person = "nanda" | "gibson" | "bruno";

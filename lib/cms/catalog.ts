@@ -34,11 +34,11 @@ export const sections = [
   { id: "practice", title: "Primeira aula de roots", note: "O vídeo da aula de Nanda.", anchor: "primeira-aula" },
   { id: "comments", title: "Comentários", note: "O que alunos e seguidores escreveram. Não mude as palavras da pessoa.", anchor: "depoimentos" },
   { id: "ball", title: "Baile", note: "A frase entre os comentários e as aulas.", anchor: "baile" },
-  { id: "classes", title: "Aulas e valores", note: "Os preços vêm do painel do agendamento. Nos textos, {individual}, {pacote4} e {dupla} viram o preço atual.", anchor: "aulas" },
+  { id: "classes", title: "Aulas e valores", note: "Os preços vêm do painel do agendamento. Na descrição de cada aula, {individual}, {pacote4} e {dupla} viram o preço atual.", anchor: "aulas" },
   { id: "story", title: "Trajetória", note: "A apresentação de Priscilla e o retrato.", anchor: "sobre" },
-  { id: "questions", title: "Dúvidas frequentes", note: "Perguntas e respostas. {individual}, {pacote4} e {dupla} viram o preço atual.", anchor: "duvidas" },
+  { id: "questions", title: "Dúvidas frequentes", note: "Perguntas e respostas. Nas respostas, {individual}, {pacote4} e {dupla} viram o preço atual.", anchor: "duvidas" },
   { id: "farewell", title: "Convite final", note: "A mensagem de encerramento e o botão de contato.", anchor: "agendar" },
-  { id: "contact", title: "Contato", note: "WhatsApp, Instagram, botão do topo e botão flutuante.", anchor: "" },
+  { id: "contact", title: "Contato", note: "WhatsApp, botão do topo, botão flutuante e o Instagram que aparece no link da bio.", anchor: "" },
   { id: "search", title: "Busca e compartilhamento", note: "Como a página aparece nas buscas e nos links compartilhados.", anchor: "" },
 ] as const;
 export { fieldLabel };
