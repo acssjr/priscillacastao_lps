@@ -2,6 +2,11 @@ import { test, expect } from '@playwright/test'
 
 const slot = (time: string, reserved = false) => ({ slot: `2026-11-08T${time}`, reserved })
 
+// The slots above are fixed dates, so the browser clock must stay before them.
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-05T12:00:00-03:00'))
+})
+
 test('explica períodos sem horários e permite consultar outra data', async ({ page }) => {
   await page.route('**/api/agendamento', route => route.fulfill({ json: { slots: [slot('14:00'), slot('15:00')] } }))
   await page.goto('/agendar')
