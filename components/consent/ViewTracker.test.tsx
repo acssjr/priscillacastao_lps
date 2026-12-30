@@ -56,3 +56,15 @@ it("reports a catalog detail only when it opens", () => {
   fireEvent(details, new Event("toggle"));
   expect(window.dataLayer).toEqual([expect.objectContaining({ event: "detail_open", detail: "aula-dupla" })]);
 });
+
+it("ignores a detail that is born open until someone reopens it", () => {
+  render(<main><details open data-track-detail="duvida-par" data-testid="d" /><ViewTracker pathname="/catalogo" /></main>);
+  const details = screen.getByTestId<HTMLDetailsElement>("d");
+  fireEvent(details, new Event("toggle"));
+  expect(window.dataLayer).toEqual([]);
+  for (const open of [false, true]) {
+    details.open = open;
+    fireEvent(details, new Event("toggle"));
+  }
+  expect(window.dataLayer).toEqual([expect.objectContaining({ event: "detail_open", detail: "duvida-par" })]);
+});

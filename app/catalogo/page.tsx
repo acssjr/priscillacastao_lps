@@ -11,7 +11,7 @@ import { Photo } from "@/components/brand/Photo";
 import { FeedbackLink } from "@/components/navigation/FeedbackLink";
 import { buildCatalogContact, catalogHelp, catalogQuestion, contactTracking } from "@/content/catalog-contact";
 import { catalogQuestions, groupShare, lessonSteps, themeCourses } from "@/content/catalog-page";
-import { shortPrice, type CatalogItemId, type TrackingEvent } from "@/lib/analytics";
+import { parsePrice, shortPrice, type CatalogItemId, type TrackingEvent } from "@/lib/analytics";
 import { resolvePublicContact } from "@/lib/cms/public";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./catalog.module.css";
@@ -26,6 +26,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = { themeColor: "#2b170e" };
+
+/** The panel accepts free text: only a plain price is set in the large, single-line size. */
+function Price({ amount }: { amount: string }) {
+  return <b data-long={parsePrice(amount) === undefined || undefined}>{shortPrice(amount)}</b>;
+}
 
 function Contact({ phone, label, message, tracking }: { phone: string; label: string; message: string; tracking: TrackingEvent[] }) {
   return <FeedbackLink href={buildWhatsAppUrl(phone, message)} tracking={tracking} target="_blank" rel="noopener noreferrer" feedback="Abrindo o WhatsApp…" className={brand.button} data-hides-contact>
@@ -49,7 +54,6 @@ export default async function CatalogPage() {
       <Link href="/" className={styles.logo} aria-label="Priscilla Castão, professora de forró: página inicial">
         <picture>
           <source media="(min-width: 900px)" srcSet="/brand/logo-professora-horizontal.svg" />
-          { }
           <img src="/brand/logo-professora-vertical.svg" width={1009} height={658} alt="" />
         </picture>
       </Link>
@@ -69,9 +73,9 @@ export default async function CatalogPage() {
           <p data-catalog-enter>Forró universitário, roots e dança híbrida em Salvador.</p>
           <nav className={`${styles.index} ${brand.glass}`} aria-label="Valores por formato" data-catalog-enter>
             <ul>
-              <li><a href="#individual"><span>Individual</span><b>{shortPrice(prices.individualSingle)}</b><ChevronDown /></a></li>
-              <li><a href="#dupla"><span>Em dupla</span><b>{shortPrice(prices.dupla)}</b><ChevronDown /></a></li>
-              <li><a href="#grupo"><span>Grupo de 4</span><b>{shortPrice(prices.grupo)}</b><ChevronDown /></a></li>
+              <li><a href="#individual"><span>Individual</span><Price amount={prices.individualSingle} /><ChevronDown /></a></li>
+              <li><a href="#dupla"><span>Em dupla</span><Price amount={prices.dupla} /><ChevronDown /></a></li>
+              <li><a href="#grupo"><span>Grupo de 4</span><Price amount={prices.grupo} /><ChevronDown /></a></li>
             </ul>
           </nav>
         </div>
@@ -86,8 +90,8 @@ export default async function CatalogPage() {
               <Image src="/images/marca/figura-uma.webp" alt="" width={337} height={620} sizes="(min-width: 900px) 250px, 112px" quality={85} />
             </div>
             <ul className={styles.prices}>
-              <li><div><span>1 aula</span><b>{shortPrice(prices.individualSingle)}</b></div>{contact("aula-individual-1")}</li>
-              <li><div><span>4 aulas</span><b>{shortPrice(prices.individualPackage)}</b>{prices.individualPackageSaving && <small>{prices.individualPackageSaving}</small>}</div>{contact("aula-individual-4")}</li>
+              <li><div><span>1 aula</span><Price amount={prices.individualSingle} /></div>{contact("aula-individual-1")}</li>
+              <li><div><span>4 aulas</span><Price amount={prices.individualPackage} />{prices.individualPackageSaving && <small>{prices.individualPackageSaving}</small>}</div>{contact("aula-individual-4")}</li>
             </ul>
           </article>
           <article id="dupla" className={`${styles.card} ${styles.pair}`} data-track-items={items("aula-dupla")}>
@@ -95,14 +99,14 @@ export default async function CatalogPage() {
               <div><h3>Aula em dupla</h3><p>Pra duas pessoas que querem aprender juntas. Eu acompanho cada uma de perto.</p></div>
               <Image src="/images/marca/figura-duas.webp" alt="" width={376} height={620} sizes="(min-width: 900px) 250px, 112px" quality={85} />
             </div>
-            <ul className={styles.prices}><li><div><span>1 aula</span><b>{shortPrice(prices.dupla)}</b><small>Valor pra dupla.</small></div>{contact("aula-dupla")}</li></ul>
+            <ul className={styles.prices}><li><div><span>1 aula</span><Price amount={prices.dupla} /><small>Valor pra dupla.</small></div>{contact("aula-dupla")}</li></ul>
           </article>
           <article id="grupo" className={`${styles.card} ${styles.group}`} data-track-items={items("aula-grupo")}>
             <div className={styles.about}>
               <div><h3>Aula em grupo</h3><p>Pra quatro pessoas. Vocês escolhem o estilo, e eu parto da experiência do grupo.</p></div>
               <Image src="/images/marca/figura-grupo.webp" alt="" width={620} height={502} sizes="(min-width: 900px) 320px, 250px" quality={85} />
             </div>
-            <ul className={styles.prices}><li><div><span>1 aula</span><b>{shortPrice(prices.grupo)}</b><small>Pra 4 pessoas{share && `, ${share} pra cada`}.</small></div>{contact("aula-grupo")}</li></ul>
+            <ul className={styles.prices}><li><div><span>1 aula</span><Price amount={prices.grupo} /><small>Pra 4 pessoas{share && `, ${share} pra cada`}.</small></div>{contact("aula-grupo")}</li></ul>
           </article>
         </div>
         <p className={styles.note}>Os valores podem ser atualizados. Eu confirmo com você na conversa.</p>
@@ -122,11 +126,11 @@ export default async function CatalogPage() {
       <p>Cada um tem 1h. Dá pra fazer separado ou juntar os três.</p>
       <div className={styles.rail}>{themeCourses.map((course) => <article key={course.id} data-track-items={items(course.id)}>
         <Image {...course.art} alt="" sizes="(min-width: 900px) 320px, 220px" quality={85} />
-        <h3>{course.title}</h3><p>{course.text}</p><b>{shortPrice(prices.courseSingle)}</b>{contact(course.id)}
+        <h3>{course.title}</h3><p>{course.text}</p><Price amount={prices.courseSingle} />{contact(course.id)}
       </article>)}</div>
       <div className={styles.combo} data-track-items={items("curso-combo-3")}>
         <div><h3>Os três cursos juntos</h3><p>Corpo, escuta e criatividade.</p></div>
-        <div><b>{shortPrice(prices.courseCombo)}</b>{prices.courseComboSaving && <small>{prices.courseComboSaving}</small>}</div>
+        <div><Price amount={prices.courseCombo} />{prices.courseComboSaving && <small>{prices.courseComboSaving}</small>}</div>
         {contact("curso-combo-3")}
       </div>
     </section>
@@ -137,7 +141,7 @@ export default async function CatalogPage() {
           <h2 id="questions-title">Antes de escolher</h2>
           <Photo alt="" phone={{ src: "/images/marca/ensaio-01.webp", width: 1500, height: 1560, sizes: "(min-width: 900px) 46vw, 1px" }} />
         </div>
-        <div>{catalogQuestions.map((item, index) => <details key={item.id} name="duvidas" open={index === 0} data-track-detail={index === 0 ? undefined : `duvida-${item.id}`}>
+        <div>{catalogQuestions.map((item, index) => <details key={item.id} name="duvidas" open={index === 0} data-track-detail={`duvida-${item.id}`}>
           <summary><h3>{item.question}</h3><i aria-hidden="true" /></summary><p>{item.answer}</p>
         </details>)}</div>
       </section>

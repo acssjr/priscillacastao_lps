@@ -69,3 +69,15 @@ test("questions open one at a time", async ({ page }) => {
   await expect(page.locator("#duvidas details[open]")).toHaveCount(1);
   await expect(questions.nth(3).locator("p")).toBeVisible();
 });
+
+test("the floating contact appears between two prices, never next to another contact", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/catalogo");
+  const floating = page.getByRole("link", { name: "Tirar uma dúvida" });
+  await expect(floating).toBeHidden();
+  await page.locator("#formats-title").evaluate((node) => scrollTo({ top: node.getBoundingClientRect().top + scrollY - 40, behavior: "instant" }));
+  const near = await page.locator("#individual a").first().evaluate((node) => node.getBoundingClientRect().top < innerHeight);
+  await expect(floating).toBeVisible({ visible: !near });
+  await page.locator("#individual a").first().scrollIntoViewIfNeeded();
+  await expect(floating).toBeHidden();
+});

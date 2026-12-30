@@ -46,6 +46,8 @@
 .prices li > a { width: 100%; margin-top: 16px; }
 .note { margin-top: 20px; color: var(--muted); font-size: 16px; }
 
+:is(.index, .prices, .rail, .combo) b[data-long] { max-width: 11em; font-size: 22px; letter-spacing: -.02em; line-height: 1.15; overflow-wrap: anywhere; white-space: normal; }
+
 /* How the class works */
 .method { display: grid; background: var(--paper); }
 .film { position: relative; min-height: 112vw; overflow: clip; background: var(--coffee); }

@@ -20,8 +20,12 @@ export function LoopVideo({ src, poster, label }: { src: string; poster: string;
     if (!node) return;
     if (stopped.current || !visible.current) return node.pause();
     if (!node.src) node.src = `${src}-${window.matchMedia("(min-width: 900px)").matches ? "g" : "p"}${node.canPlayType(AV1) ? "-av1" : ""}.mp4`;
-    // Autoplay can be refused (battery saver): the poster stays and the button still works.
-    node.play().catch(() => undefined);
+    // Autoplay can be refused (battery saver): the poster stays and the button offers to play.
+    node.play().catch((error: unknown) => {
+      if (!(error instanceof DOMException) || error.name !== "NotAllowedError") return;
+      stopped.current = true;
+      setPaused(true);
+    });
   };
 
   useEffect(() => {

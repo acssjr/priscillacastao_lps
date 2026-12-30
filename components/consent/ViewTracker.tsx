@@ -26,8 +26,12 @@ export function ViewTracker({ pathname }: { pathname: string }) {
 
     document.querySelectorAll("main section[id], main [data-track-items]").forEach((node) => observer.observe(node));
     // `toggle` does not bubble, so it is caught on the way down.
+    // A detail that is born open also fires it: that one only counts after being closed.
+    const bornOpen = new Set<EventTarget>(document.querySelectorAll("details[open]"));
     const onToggle = ({ target }: Event) => {
-      if (target instanceof HTMLDetailsElement && target.open && target.dataset.trackDetail) trackEvent({ name: "detail_open", detail: target.dataset.trackDetail });
+      if (!(target instanceof HTMLDetailsElement)) return;
+      if (!target.open) bornOpen.delete(target);
+      else if (target.dataset.trackDetail && !bornOpen.has(target)) trackEvent({ name: "detail_open", detail: target.dataset.trackDetail });
     };
     document.addEventListener("toggle", onToggle, true);
     return () => {

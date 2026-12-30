@@ -16,9 +16,9 @@ Propriedade GA4 `G-89NF5VV9NW`. Só mede em produção, nas páginas públicas e
 | `whatsapp_click` (**evento principal**) | toque em um botão de WhatsApp das landings, do catálogo ou da bio | `placement`, `offer`, `offer_price` |
 | `view_item` | cartão de aula ou curso fica 1 s no meio da tela | `items`, `currency`, `offer` (um evento por opção do cartão) |
 | `select_item` | toque no botão daquele cartão | `items`, `item_list_id`, `offer` |
-| `bio_link_click` | toque em um link de `/links` | `link_id` |
+| `bio_link_click` | toque em um link de `/links` | `link_id`: catálogo, `comecar`, `ja_danca`, `roots`, trajetória e Instagram |
 | `section_view` | seção com `id` fica 1 s no meio da tela | `section` |
-| `detail_open` | abre "Saiba como funciona" ou "dança híbrida" | `detail` |
+| `detail_open` | abre uma dúvida do catálogo (a primeira nasce aberta e só conta se for reaberta) | `detail`, sempre `duvida-*` |
 | `faq_open` | abre uma dúvida | `question` |
 
 Em todos os eventos do site vão também `page_type` (`landing`, `bio`, `catalogo`) e, nas landings, `audience` (`iniciante`, `ja_danca`, `roots`).
