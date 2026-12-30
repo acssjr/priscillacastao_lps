@@ -14,8 +14,10 @@ const contact = (cta: string, opening: string, ...answers: string[]) => ({ cta, 
 
 const image = (name: string, width: number, alt: string): LandingImage => ({ src: `/images/marca/${name}.webp`, width, height: 1560, alt });
 const armsUp = image("ensaio-02", 1118, "Priscilla Castão sorrindo, com os braços para cima, em passo de dança");
-export const armOut = image("ensaio-01", 1500, "Priscilla Castão dançando descalça, com o braço estendido");
+const armOut = image("ensaio-01", 1500, "Priscilla Castão dançando descalça, com o braço estendido");
 const smiling = image("ensaio-03", 1118, "Priscilla Castão descalça, sorrindo, ao lado de um banco de madeira");
+/** Photos of Priscilla by herself, for the place of the pair photo. */
+export const alone = [armOut, armsUp, smiling];
 export const pair: LandingImage = { src: "/images/priscilla-castao-forro-roots-capa.webp", width: 720, height: 1280, alt: "Priscilla Castão dançando forró com um parceiro" };
 
 const roles = "Pode vir sem par: eu ensino a conduzir e a ser conduzido.";

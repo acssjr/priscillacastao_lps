@@ -105,8 +105,13 @@ it("does not repeat what Nanda wrote when her comment is not authorised", () => 
 });
 
 it("shows Priscilla alone when the dance partner is not authorised", () => {
-  const { container } = show("forro-do-zero", { ...authorizations, partner: false });
-  expect(container.querySelector("#metodo img")).toHaveAttribute("alt", "Priscilla Castão dançando descalça, com o braço estendido");
+  for (const id of ["forro-do-zero", "forro-evolucao", "forro-roots"] as const) {
+    const { container, unmount } = show(id, { ...authorizations, partner: false });
+    const alt = container.querySelector("#metodo img")!.getAttribute("alt")!;
+    expect(alt).not.toMatch(/parceiro/);
+    expect([...container.querySelectorAll("#inicio img, #sobre img")].map((photo) => photo.getAttribute("alt"))).not.toContain(alt);
+    unmount();
+  }
 });
 
 it("has no way out of the site other than WhatsApp", () => {

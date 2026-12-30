@@ -39,7 +39,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before the first paint, so the landing cover already leaves room for the cookie notice and nothing jumps when it opens.
-const MARK_FIRST_VISIT = `try{/^(accepted|rejected)$/.test(localStorage.getItem("${CONSENT_KEY}"))||document.documentElement.setAttribute("data-first-visit","")}catch{}`;
+const MARK_FIRST_VISIT = `(()=>{let c;try{c=localStorage.getItem("${CONSENT_KEY}")}catch{}/^(accepted|rejected)$/.test(c)||document.documentElement.setAttribute("data-first-visit","")})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (

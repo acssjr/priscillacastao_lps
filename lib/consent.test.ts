@@ -22,8 +22,13 @@ describe("consent storage", () => {
     expect(readConsent()).toBeNull();
   });
 
-  it("does not throw when storage cannot be written", () => {
+  it("still obeys the answer, only for this visit, when nothing can be stored", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
-    expect(() => writeConsent("accepted")).not.toThrow();
+    const changed = vi.fn();
+    window.addEventListener("tracking-consent-change", changed, { once: true });
+    writeConsent("rejected");
+    expect(changed).toHaveBeenCalledOnce();
+    expect(readConsent()).toBe("rejected");
   });
 });

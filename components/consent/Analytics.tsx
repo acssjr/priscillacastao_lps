@@ -71,7 +71,7 @@ export function Analytics({ hostname }: { hostname?: string }) {
       {allowed && consent === null && pathname !== "/politica-de-privacidade" && (
         <section className={styles.banner} aria-label="Aviso de cookies">
           <p>
-            Posso medir visitas, botões e anúncios com o Google? Só liga se você aceitar.{" "}
+            Posso usar cookies do Google para medir visitas, botões e anúncios?{" "}
             <Link href="/politica-de-privacidade">Privacidade</Link>
           </p>
           <div className={styles.actions}>

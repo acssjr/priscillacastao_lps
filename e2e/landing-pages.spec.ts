@@ -57,11 +57,22 @@ test("every control reached with Tab is visible and shows focus without an outer
 });
 
 test("on the first visit the cookie notice never covers the contact, and nothing jumps", async ({ browser, baseURL }) => {
-  for (const path of pages) for (const [width, height] of [[360, 560], [360, 640], [360, 800], [390, 664], [390, 844], [768, 1024], [1280, 720]]) {
+  for (const path of pages) for (const [width, height] of [[320, 568], [360, 560], [360, 640], [360, 800], [390, 664], [390, 844], [667, 375], [844, 390], [768, 1024], [1280, 720]]) {
     const page = await browser.newPage({ baseURL, viewport: { width, height } });
+    // Where the contact is at the first paint, before the notice opens.
+    await page.addInitScript(() => {
+      const look = () => {
+        const contact = document.querySelector('#inicio a[href*="wa.me"]');
+        if (contact && document.styleSheets.length) Object.assign(window, { padding: getComputedStyle(contact.closest("[data-hides-contact]")!).paddingBottom });
+        else requestAnimationFrame(look);
+      };
+      look();
+    });
     await page.goto(path);
     const notice = page.getByRole("region", { name: "Aviso de cookies" }), contact = page.locator('#inicio a[href*="wa.me"]');
     await expect(notice).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { padding: string }).padding), `room before the notice opens, ${path} at ${width}x${height}`)
+      .toBe(await contact.evaluate((node) => getComputedStyle(node.closest("[data-hides-contact]")!).paddingBottom));
     const before = (await contact.boundingBox())!, box = (await notice.boundingBox())!;
     expect(before.y + before.height <= box.y || before.x + before.width <= box.x, `${path} at ${width}x${height}`).toBe(true);
     for (const button of await notice.getByRole("button").all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -70,6 +81,16 @@ test("on the first visit the cookie notice never covers the contact, and nothing
     expect((await contact.boundingBox())!.y).toBeCloseTo(before.y, 0);
     await page.close();
   }
+});
+
+test("a browser that blocks storage can still answer the notice, which leaves the contact free", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new DOMException("blocked", "SecurityError"); } }));
+  await page.goto("/");
+  const notice = page.getByRole("region", { name: "Aviso de cookies" }), contact = (await page.locator('#inicio a[href*="wa.me"]').boundingBox())!;
+  expect(contact.y + contact.height).toBeLessThanOrEqual((await notice.boundingBox())!.y);
+  await notice.getByRole("button", { name: "Recusar" }).click();
+  await expect(notice).toHaveCount(0);
 });
 
 test("old links to the sections still land on them", async ({ page }) => {

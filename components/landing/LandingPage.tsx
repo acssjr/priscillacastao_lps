@@ -9,7 +9,7 @@ import { CmsText } from "@/components/cms/edit-context";
 import { authorizations, type Authorizations } from "@/content/landing-pages/authorizations";
 import { pageLayout } from "@/content/landing-pages/layout";
 import { fillPrices } from "@/content/landing-pages/prices";
-import { armOut, pair } from "@/content/landing-pages/page-content";
+import { alone, pair } from "@/content/landing-pages/page-content";
 import type { CampaignId } from "@/content/landing-pages/registry";
 import type { LandingCampaign } from "@/content/landing-pages/schema";
 import { parsePrice, shortPrice } from "@/lib/analytics";
@@ -99,7 +99,7 @@ export function LandingPage({ campaign, prices, allowed = authorizations }: Prop
     {layout.practiceFirst && practiceBlock}
 
     <section id="metodo" className={styles.roles} aria-labelledby="roles-title" data-hides-contact>
-      <div className={styles.frame}><CampaignPhoto image={!allowed.partner && roles.image.src === pair.src ? armOut : roles.image} field="roles.image" sizes="(min-width: 900px) 48vw, 100vw" wide={false} /></div>
+      <div className={styles.frame}><CampaignPhoto image={!allowed.partner && roles.image.src === pair.src ? alone.find(({ src }) => src !== opening.image.src && src !== story.image.src)! : roles.image} field="roles.image" sizes="(min-width: 900px) 48vw, 100vw" wide={false} /></div>
       <div className={`${styles.sides} ${brand.edge}`}>
         <div><h2 id="roles-title"><CmsText field="roles.title" value={roles.title} /></h2><p><CmsText field="roles.body" value={roles.body} /></p></div>
         <ul>{roles.options.map((option, index) => <li key={index}><h3><CmsText field={`roles.options.${index}.title`} value={option.title} /></h3><p><CmsText field={`roles.options.${index}.body`} value={option.body} /></p></li>)}</ul>
@@ -116,7 +116,7 @@ export function LandingPage({ campaign, prices, allowed = authorizations }: Prop
     </section>}
 
     <section id="baile" className={`${styles.ball} ${brand.edge}`} aria-labelledby="ball-title">
-      <Image src="/images/marca/luz-aula-roots.webp" alt="" width={600} height={760} unoptimized className={styles.glow} />
+      <Image src={`/images/marca/luz-${allowed.nandaLesson ? "aula-roots" : "ensaio"}.webp`} alt="" width={600} height={760} unoptimized className={styles.glow} />
       <h2 id="ball-title"><CmsText field="ball.title" value={ball.title} /></h2>
       <Image src="/images/marca/acrilico-zabumba.webp" alt="" width={634} height={640} sizes="(min-width: 900px) 30vw, 52vw" quality={85} className={styles.piece} />
     </section>
