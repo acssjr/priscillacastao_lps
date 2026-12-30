@@ -3,7 +3,7 @@ export const GA_MEASUREMENT_ID = "G-89NF5VV9NW";
 export const SEARCH_CONSOLE_TOKEN = "7fSC16SAZz54N-cA3Kv69TIKTfoeiWNBh8JIwXMj_-c";
 
 // Previews, localhost and tests must not send data to the property.
-const PRODUCTION_HOSTS = new Set(["priscillacastao-lps.vercel.app"]);
+const PRODUCTION_HOSTS = new Set(["priscillacastao.com.br", "priscillacastao-lps.vercel.app"]);
 export const isMeasuredHost = (hostname: string) => PRODUCTION_HOSTS.has(hostname);
 
 // Admin, booking (name and phone) and private proposals stay out.

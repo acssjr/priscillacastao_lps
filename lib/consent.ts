@@ -1,4 +1,5 @@
-export const CONSENT_KEY = "priscilla-tracking-consent";
+// The number changes with what the notice asks for: an old answer does not cover the ads measurement.
+export const CONSENT_KEY = "priscilla-tracking-consent-2";
 export type ConsentValue = "accepted" | "rejected";
 
 export function readConsent(): ConsentValue | null {

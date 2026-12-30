@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect } from "react";
 import { writeConsent } from "@/lib/consent";
+import { ADS_CONVERSION } from "@/lib/google-ads";
 import { BOOKING_HOST, GA_MEASUREMENT_ID, isMeasuredHost, isMeasuredPath } from "@/lib/google-analytics";
 import { ViewTracker } from "./ViewTracker";
 import { useConsent } from "./useConsent";
@@ -13,6 +14,17 @@ import styles from "./consent.module.css";
 // A visitor may accept only after leaving the page the ad or bio link opened, when the UTM is no longer in the address.
 // Kept in memory only: nothing is stored before the consent.
 let entrySearch: string | undefined;
+
+/** Google reads the ad click from the address, so it goes back there when the visitor accepts on another page. */
+function restoreAdClick() {
+  const entry = new URLSearchParams(entrySearch);
+  const url = new URL(window.location.href);
+  for (const key of ["gclid", "gbraid", "wbraid"]) {
+    const value = entry.get(key);
+    if (value && !url.searchParams.has(key)) url.searchParams.set(key, value);
+  }
+  if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
+}
 
 function entryCampaign() {
   const utm = new URLSearchParams(entrySearch);
@@ -43,10 +55,13 @@ export function Analytics({ hostname }: { hostname?: string }) {
       // eslint-disable-next-line prefer-rest-params
       window.dataLayer!.push(arguments as unknown as Record<string, unknown>);
     };
-    // The notice asks for measurement only, so everything about ads stays denied.
-    window.gtag("consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+    // The notice asks to measure visits and ad results. Personalized ads (remarketing) are not asked for, so they stay denied.
+    const ads = ADS_CONVERSION ? "granted" : "denied";
+    window.gtag("consent", "default", { analytics_storage: "granted", ad_storage: ads, ad_user_data: ads, ad_personalization: "denied" });
+    if (ADS_CONVERSION) restoreAdClick();
     window.gtag("js", new Date());
     window.gtag("config", GA_MEASUREMENT_ID, { ...entryCampaign(), allow_google_signals: false, allow_ad_personalization_signals: false });
+    if (ADS_CONVERSION) window.gtag("config", ADS_CONVERSION.id, { allow_ad_personalization_signals: false });
   }, [consent, load]);
 
   return (
@@ -56,7 +71,7 @@ export function Analytics({ hostname }: { hostname?: string }) {
       {allowed && consent === null && pathname !== "/politica-de-privacidade" && (
         <section className={styles.banner} aria-label="Aviso de cookies">
           <p>
-            Uso o Google Analytics para saber quais páginas e botões são mais usados. Ele só liga se você aceitar.{" "}
+            Uso o Google para saber quais páginas, botões e anúncios trazem alunos. Ele só liga se você aceitar.{" "}
             <Link href="/politica-de-privacidade">Política de privacidade</Link>
           </p>
           <div className={styles.actions}>

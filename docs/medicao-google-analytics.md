@@ -30,8 +30,15 @@ Em todos os eventos do site vão também `page_type` (`landing`, `bio`, `catalog
 
 ## Privacidade
 - Antes do aceite, nada é carregado nem guardado. Recusou, continua desligado.
-- Os sinais de anúncio ficam negados: o aviso atual fala só de medição. Para usar remarketing no Google Ads, é preciso mudar o aviso e a política antes.
+- Com a conta de anúncios configurada, o aceite libera medir o resultado dos anúncios. Anúncio personalizado (remarketing) continua negado: para usar, é preciso mudar o aviso e a política antes.
+- Mudou o que o aviso pede? Mude o número em `CONSENT_KEY` (`lib/consent.ts`), para perguntar de novo.
 - Nome, telefone e o texto da mensagem nunca entram nos eventos. Painel, agendamento e propostas ficam fora.
+
+## Google Ads
+- Variáveis de produção na Vercel: `NEXT_PUBLIC_GOOGLE_ADS_ID` (`AW-...`) e `NEXT_PUBLIC_GOOGLE_ADS_WHATSAPP_LABEL` (rótulo da conversão "Clique no WhatsApp"). São públicas. Sem as duas, nada de Ads é carregado.
+- Cada `whatsapp_click` envia também a conversão. No Ads, o `whatsapp_click` importado do GA4 só pode ser secundário, para não contar em dobro.
+- O clique do anúncio (`gclid`) é mantido quando a pessoa aceita só na segunda página.
+- Páginas de destino: `/` para quem nunca dançou, `/evolua-no-forro` para quem já dança e `/forro-roots` para roots. `/links` e `/catalogo` são `noindex` e não devem ser destino de anúncio.
 
 ## Links de divulgação
 Use sempre minúsculas:

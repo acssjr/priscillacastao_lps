@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("priscilla-tracking-consent", "rejected"));
+  await page.addInitScript(() => localStorage.setItem("priscilla-tracking-consent-2", "rejected"));
 });
 
 for (const path of ["/links", "/catalogo"]) {
