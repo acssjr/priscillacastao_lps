@@ -1,0 +1,80 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const pages = ["/", "/evolua-no-forro", "/forro-roots"];
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("priscilla-tracking-consent-2", "rejected"));
+});
+
+for (const path of pages) {
+  test(`${path} fits every width, with the contact on the first screen`, async ({ page }) => {
+    for (const [width, height] of [[320, 640], [360, 740], [390, 844], [768, 1024], [1024, 720], [1280, 720], [1440, 900]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px`).toBe(true);
+      const box = (await page.locator('#inicio a[href*="wa.me"]').boundingBox())!;
+      expect(box.y + box.height, `button at ${width}x${height}`).toBeLessThanOrEqual(height);
+      // Nothing inside the answer may be cut by its card, whichever sentence is chosen.
+      const cut = await page.locator("[role=tabpanel]").evaluateAll((panels) => panels.filter((panel) => {
+        const card = panel.parentElement!.getBoundingClientRect(), tabs = document.querySelector("[role=tablist]")!.getBoundingClientRect(), box = panel.getBoundingClientRect();
+        return box.right > card.right + 1 || panel.scrollWidth > panel.clientWidth + 1 || card.top < tabs.bottom;
+      }).length);
+      expect(cut, `answers at ${width}px`).toBe(0);
+    }
+  });
+
+  test(`${path} has no serious accessibility problem`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    for (const tab of await page.getByRole("tab").all()) {
+      await tab.click();
+      expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target).join()}`)).toEqual([]);
+    }
+  });
+}
+
+test("every control reached with Tab is visible and shows focus without an outer ring", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("main a").first().focus();
+  const problems: string[] = [];
+  for (let step = 0; step < 45; step++) {
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(40);
+    const found = await page.evaluate(() => {
+      const node = document.activeElement as HTMLElement;
+      if (!node.closest("main")) return "";
+      const box = node.getClientRects()[0], style = getComputedStyle(node);
+      const name = node.textContent!.trim() || node.getAttribute("aria-label");
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      if (!hit || !(node.contains(hit) || hit.contains(node))) return `${name}: covered`;
+      return style.outlineStyle === "none" ? undefined : `${name}: ring`;
+    });
+    if (found === "") break;
+    if (found) problems.push(found);
+  }
+  expect(problems).toEqual([]);
+});
+
+test("old links to the sections still land on them", async ({ page }) => {
+  for (const id of ["metodo", "depoimentos", "aulas", "sobre", "duvidas"]) {
+    await page.goto("about:blank");
+    await page.goto(`/#${id}`);
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+  }
+});
+
+test("the scene of a sentence loads only when it is chosen, and keeps playing", async ({ page }) => {
+  // Read from the page: WebKit does not report media requests.
+  const loaded = () => page.locator("#momento video").evaluateAll((videos) => (videos as HTMLVideoElement[]).map((video) => video.currentSrc).filter(Boolean));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.locator("#momento").getByRole("tablist").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  expect(await loaded()).toEqual([]);
+  await page.getByRole("tab", { name: "Tenho vergonha." }).click();
+  await expect.poll(loaded).toEqual([expect.stringContaining("timidez")]);
+  // A browser that announces AV1 without decoding it must end up in the H.264 file.
+  await page.waitForTimeout(4000);
+  expect(await page.locator("#momento video").evaluateAll((videos) => (videos as HTMLVideoElement[]).filter((video) => video.currentSrc && (video.error || video.paused)).length)).toBe(0);
+});

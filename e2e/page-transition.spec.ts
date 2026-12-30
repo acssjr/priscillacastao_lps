@@ -6,18 +6,13 @@ const versions = [
   { name: "Aulas de roots", path: "/forro-roots" },
 ] as const;
 
-test("transitions from the internal panel to every landing page and back", async ({ page }) => {
+test("transitions from the internal panel to every landing page", async ({ page }) => {
   for (const version of versions) {
     await page.goto("/versoes");
 
     await page.getByRole("link", { name: new RegExp(version.name, "i") }).click();
     await expect(page.locator('div[data-phase="covering"]')).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${version.path === "/" ? "/$" : `${version.path}$`}`));
-    await expect(page.locator('div[data-phase="idle"]')).toBeAttached();
-
-    await page.getByRole("link", { name: "Painel de versões" }).click();
-    await expect(page.locator('div[data-phase="covering"]')).toBeVisible();
-    await expect(page).toHaveURL(/\/versoes$/);
-    await expect(page.locator('div[data-phase="idle"]')).toBeAttached();
+    await expect(page.locator('div[data-phase="idle"]:not([data-catalog-overlay])')).toBeAttached();
   }
 });

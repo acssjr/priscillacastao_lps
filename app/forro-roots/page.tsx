@@ -1,14 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { LandingPage } from "@/components/landing/LandingPage";
-import { publishedCampaign } from "@/lib/cms/public";
+import { landingMetadata } from "@/components/landing/metadata";
+import { publishedCampaign, resolvePublicContact } from "@/lib/cms/public";
+
 export const dynamic = "force-dynamic";
+export const viewport: Viewport = { themeColor: "#2b170e" };
+
 export async function generateMetadata(): Promise<Metadata> {
-  const campaign = await publishedCampaign("forro-roots");
-  return { title: campaign.meta.title, description: campaign.meta.description,
-    alternates: { canonical: "/forro-roots" },
-    openGraph: { title: campaign.meta.title, description: campaign.meta.description,
-      images: [{ url: campaign.hero.image.src, alt: campaign.meta.ogAlt }] } };
+  return landingMetadata(await publishedCampaign("forro-roots"));
 }
+
 export default async function ForroRootsPage() {
-  return <LandingPage campaign={await publishedCampaign("forro-roots")} />;
+  const [campaign, { catalogPrices }] = await Promise.all([publishedCampaign("forro-roots"), resolvePublicContact()]);
+  return <LandingPage campaign={campaign} prices={catalogPrices} />;
 }

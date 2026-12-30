@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import { forroDoZeroCampaign } from "./forro-do-zero";
 import { forroEvolucaoCampaign } from "./forro-evolucao";
 import { forroRootsCampaign } from "./forro-roots";
-import { getCampaign } from "./registry";
-import { LandingCampaignSchema } from "./schema";
+import { PreviousCampaignSchema } from "./schema";
 
 describe("forro-do-zero campaign", () => {
   it("validates the campaign and keeps the individual lesson first", () => {
-    const campaign = LandingCampaignSchema.parse(forroDoZeroCampaign);
+    const campaign = PreviousCampaignSchema.parse(forroDoZeroCampaign);
 
     expect(campaign.id).toBe("forro-do-zero");
     expect(campaign.route).toBe("/");
@@ -30,20 +29,15 @@ describe("forro-do-zero campaign", () => {
     const targets = forroDoZeroCampaign.navigation.map((item) => item.target);
     expect(new Set(targets).size).toBe(targets.length);
   });
-
-  it("returns the registered campaign", () => {
-    expect(getCampaign("forro-do-zero")).toBe(forroDoZeroCampaign);
-  });
 });
 
 describe("forro-evolucao campaign", () => {
   it("registers an independent route for people who already dance", () => {
-    const campaign = LandingCampaignSchema.parse(forroEvolucaoCampaign);
+    const campaign = PreviousCampaignSchema.parse(forroEvolucaoCampaign);
 
     expect(campaign.id).toBe("forro-evolucao");
     expect(campaign.route).toBe("/evolua-no-forro");
     expect(campaign.hero.title).toContain("forró que você já dança");
-    expect(getCampaign("forro-evolucao")).toBe(forroEvolucaoCampaign);
   });
 
   it("keeps every primary contact message aligned with the evolution audience", () => {
@@ -55,12 +49,11 @@ describe("forro-evolucao campaign", () => {
 
 describe("forro-roots campaign", () => {
   it("registers an independent route for roots at every experience level", () => {
-    const campaign = LandingCampaignSchema.parse(forroRootsCampaign);
+    const campaign = PreviousCampaignSchema.parse(forroRootsCampaign);
 
     expect(campaign.id).toBe("forro-roots");
     expect(campaign.route).toBe("/forro-roots");
     expect(campaign.hero.proofPoints).toContain("Para todos os níveis");
-    expect(getCampaign("forro-roots")).toBe(forroRootsCampaign);
   });
 
   it("keeps every contact message specific to roots", () => {

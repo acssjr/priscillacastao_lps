@@ -23,24 +23,23 @@ export function SectionEditor({ campaign, section, disabled, onChange, onChoose,
     if (typeof value === "string") {
       const original = getAt(defaults[campaign.id as keyof typeof defaults],path);
       if (search && !(title + " " + value).toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR"))) return null;
-      const multiline = value.length > 65 || ["title", "body", "answer", "description", "general", "individual", "dupla", "grupo-workshop"].includes(key);
+      const multiline = value.length > 65 || ["title", "body", "answer", "description", "message", "quote"].includes(key);
       return <div className={styles.field} key={id}><div className={styles.fieldHeading}><label htmlFor={id}>{title}</label><button type="button" disabled={disabled || typeof original !== "string" || value === original} onClick={() => {if (typeof original === "string") onChange(path,original);}}>Restaurar</button></div>
         {multiline ? <textarea id={id} value={value} rows={key === "answer" ? 4 : 3} maxLength={6000} disabled={disabled} onChange={e => onChange(path, e.target.value)} />
           : <input id={id} type={key === "instagram" ? "url" : "text"} inputMode={key === "phone" ? "tel" : undefined} value={value} maxLength={6000} disabled={disabled} onChange={e => onChange(path, e.target.value)} />}
-        {["titleEmphasis", "highlight"].includes(key) && <small>Copie exatamente o trecho do título que deve receber destaque.</small>}
         {key === "phone" && <small>Inclua 55, DDD e número, somente dígitos. Exemplo de formato: 5571999999999.</small>}
         {key === "alt" && <small>Descreva a foto para quem usa leitor de tela.</small>}
       </div>;
     }
     if (typeof value === "boolean") return <label className={styles.check} key={id}><input type="checkbox" checked={value} disabled={disabled} onChange={e => onChange(path, e.target.checked)} />{title}</label>;
     if (Array.isArray(value)) {
-      const flexible = key === "items" || key === "body";
-      const maximum = key === "items" ? 30 : 10;
+      const flexible = key === "items";
+      const maximum = 30;
       return <fieldset key={id} className={styles.collection}><legend>{title}</legend>{value.map((item, index) => <div className={styles.collectionItem} key={index}>
-        <div className={styles.itemHeading}><strong>{typeof item === "object" && item && "question" in item ? "Pergunta " + (index + 1) : title + " " + (index + 1)}</strong>
+        <div className={styles.itemHeading}><strong>{typeof item === "object" && item && "question" in item ? "Pergunta " + (index + 1) : typeof item === "object" && item && "name" in item ? String(item.name) : title + " " + (index + 1)}</strong>
           {flexible && <div className={styles.inlineActions}><button type="button" aria-label={"Subir item " + (index + 1)} disabled={disabled || index === 0} onClick={() => { const list = [...value]; [list[index-1], list[index]] = [list[index], list[index-1]]; onChange(path, list); }}>Subir</button><button type="button" aria-label={"Descer item " + (index + 1)} disabled={disabled || index === value.length-1} onClick={() => { const list = [...value]; [list[index+1], list[index]] = [list[index], list[index+1]]; onChange(path, list); }}>Descer</button><button type="button" disabled={disabled || value.length <= 1} onClick={() => onChange(path, value.filter((_, i) => i !== index))}>Remover</button></div>}
         </div>{render(item, [...path, index], typeof item === "string" ? "Texto " + (index+1) : title)}
-      </div>)}{flexible && <button type="button" disabled={disabled || value.length >= maximum} onClick={() => onChange(path, [...value, key === "items" ? { question: "", answer: "" } : ""])}>Adicionar {key === "items" ? "pergunta" : "parágrafo"}</button>}</fieldset>;
+      </div>)}{flexible && <button type="button" disabled={disabled || value.length >= maximum} onClick={() => onChange(path, [...value, { question: "", answer: "" }])}>Adicionar pergunta</button>}</fieldset>;
     }
     if (value && typeof value === "object") {
       const object = value as Record<string, unknown>;

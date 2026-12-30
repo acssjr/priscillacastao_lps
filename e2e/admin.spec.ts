@@ -41,32 +41,32 @@ test("visual editing, inspector, three campaigns, publication, history, photos a
   const frame = page.frameLocator('iframe[title="Site com edição visual"]');
   const inline = (field:string) => frame.locator(`[data-cms-field="${field}"]`);
   await expect(page.locator("[data-editor-ready=true]")).toBeVisible();
-  await expect(inline("hero.title")).toBeVisible();
-  const opening = await inline("hero.eyebrow").textContent();
-  await inline("hero.eyebrow").press("End");
-  await inline("hero.eyebrow").pressSequentially(" · ao seu ritmo",{delay:20});
-  await expect(inline("hero.eyebrow")).toHaveText(opening + " · ao seu ritmo");
-  await expect(page.locator('[class*="selection"]').getByLabel("Texto de abertura",{exact:true})).toHaveValue(opening + " · ao seu ritmo");
+  await expect(inline("opening.title")).toBeVisible();
+  const opening = await inline("opening.body").textContent();
+  await inline("opening.body").press("Control+End");
+  await inline("opening.body").pressSequentially(" Ao seu ritmo.",{delay:20});
+  await expect(inline("opening.body")).toHaveText(opening + " Ao seu ritmo.");
+  await expect(page.locator('[class*="selection"]').getByLabel("Texto",{exact:true})).toHaveValue(opening + " Ao seu ritmo.");
   // The real headline can be edited without repairing the emphasized phrase manually.
-  await inline("hero.title").fill("Aprenda forró com a Priscilla no seu ritmo");
+  await inline("opening.title").fill("Aprenda forró com a Priscilla no seu ritmo");
   await expect(page.locator('[class*="selection"]').getByLabel("Título",{exact:true})).toHaveValue("Aprenda forró com a Priscilla no seu ritmo");
   // Editing in the inspector updates the canvas, including empty intermediate drafts.
   await page.locator('[class*="selection"]').getByLabel("Título",{exact:true}).fill("Forró feito para você");
-  await expect(inline("hero.title")).toHaveText("Forró feito para você");
+  await expect(inline("opening.title")).toHaveText("Forró feito para você");
   await page.getByRole("button",{name:"Desfazer",exact:true}).click();
-  await expect(inline("hero.title")).toHaveText("Aprenda forró com a Priscilla no seu ritmo");
+  await expect(inline("opening.title")).toHaveText("Aprenda forró com a Priscilla no seu ritmo");
   await page.getByRole("button",{name:"Refazer",exact:true}).click();
-  await expect(inline("hero.title")).toHaveText("Forró feito para você");
+  await expect(inline("opening.title")).toHaveText("Forró feito para você");
   await page.getByRole("button",{name:"Limpar seleção"}).click();
   expect((await new AxeBuilder({page}).include('[class*="shell"]').withTags(["wcag2a","wcag2aa"]).analyze()).violations).toEqual([]);
-  await page.getByLabel("Parte do site").selectOption("faq");
-  await inline("faq.title").fill("Dúvidas editadas pelo painel");
+  await page.getByLabel("Parte do site").selectOption("questions");
+  await inline("questions.title").fill("Dúvidas editadas pelo painel");
   await page.getByRole("button",{name:"Limpar seleção"}).click();
   await page.locator('details').filter({has:page.locator('summary').filter({hasText:/^Perguntas e respostas$/})}).locator('summary').click();
   await page.getByRole("button",{name:"Adicionar pergunta",exact:true}).click();
   await page.getByLabel("Pergunta",{exact:true}).last().fill("Posso remarcar minha aula?");
   await page.getByLabel("Resposta",{exact:true}).last().fill("Entre em contato para combinar uma nova data.");
-  await expect(inline("faq.items.6.question")).toHaveText("Posso remarcar minha aula?");
+  await expect(inline("questions.items.7.question")).toHaveText("Posso remarcar minha aula?");
   // Explore mode retains working disclosures, while external links stay inside the preview.
   await page.getByRole("button",{name:"Testar navegação",exact:true}).click();
   await frame.locator("#duvidas summary").last().click();
@@ -76,7 +76,7 @@ test("visual editing, inspector, three campaigns, publication, history, photos a
   await expect(page.getByRole("status").filter({hasText:"Rascunho salvo"})).toBeVisible();
   expect(await (await page.request.get("/")).text()).not.toContain("Dúvidas editadas pelo painel");
   for (const [id,title] of [["forro-evolucao","Dúvidas da evolução"],["forro-roots","Dúvidas do roots"]]) {
-    await page.getByLabel("Página em edição").selectOption(id); await expect(inline("faq.title")).toBeAttached(); await inline("faq.title").fill(title);
+    await page.getByLabel("Página em edição").selectOption(id); await expect(inline("questions.title")).toBeAttached(); await inline("questions.title").fill(title);
     await expect(page.locator('[class*="selection"]').getByLabel("Título",{exact:true})).toHaveValue(title);
   }
   await page.getByRole("button",{name:"Publicar",exact:true}).click();
@@ -89,17 +89,17 @@ test("visual editing, inspector, three campaigns, publication, history, photos a
   await page.getByRole("button",{name:"Recuperar como rascunho",exact:true}).click(); await page.getByRole("button",{name:"Recuperar rascunho",exact:true}).click();
   await expect(page.getByRole("status").filter({hasText:"Versão recuperada"})).toBeVisible();
   expect(await (await page.request.get("/forro-roots")).text()).toContain("Dúvidas do roots");
-  await page.getByRole("button",{name:"Editar no site",exact:true}).click(); await page.getByLabel("Parte do site").selectOption("hero");
-  await expect(frame.getByRole("button",{name:"Alterar foto",exact:false}).first()).toBeVisible();
-  await frame.getByRole("button",{name:"Alterar foto",exact:false}).first().click();
+  await page.getByRole("button",{name:"Editar no site",exact:true}).click(); await page.getByLabel("Parte do site").selectOption("opening");
+  await expect(frame.locator('[data-cms-photo-action="opening.image"]')).toBeVisible();
+  await frame.locator('[data-cms-photo-action="opening.image"]').click();
   await page.locator('input[type="file"]').setInputFiles(path.resolve("public/images/priscilla-castao-ensaio-01.webp"));
   await expect(page.getByRole("dialog",{name:"Escolher imagem"}).getByRole("status").filter({hasText:"Imagem adicionada"})).toBeVisible();
   await page.getByRole("button",{name:"Usar esta imagem",exact:true}).first().click();
   await page.locator('[class*="selection"]').getByLabel("Posição horizontal").fill("35");
-  await expect(frame.locator('img[data-cms-image="hero.image"]')).toHaveCSS("object-position","35% 50%");
+  await expect(frame.locator('img[data-cms-image="opening.image"]')).toHaveCSS("object-position","35% 50%");
   // Focal-point control supports keyboard input and updates the actual photograph.
   await page.locator('[class*="selection"]').getByRole("slider",{name:"Enquadramento da imagem"}).press("ArrowRight");
-  await expect(frame.locator('img[data-cms-image="hero.image"]')).toHaveCSS("object-position","37% 50%");
+  await expect(frame.locator('img[data-cms-image="opening.image"]')).toHaveCSS("object-position","37% 50%");
   await page.getByRole("button",{name:"Limpar seleção"}).click();
   await page.getByRole("button",{name:"Usuários",exact:true}).click(); await page.getByRole("button",{name:"Adicionar usuário",exact:true}).click();
   // Different help-text lengths must never stretch the controls or offset paired inputs.
@@ -124,6 +124,6 @@ test("visual editing, inspector, three campaigns, publication, history, photos a
   await page.getByRole("button",{name:"Visão geral",exact:true}).click(); expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect((await new AxeBuilder({page}).include('[class*="shell"]').withTags(["wcag2a","wcag2aa"]).analyze()).violations).toEqual([]);
   await page.goto("/#duvidas"); await expect(page.locator("[contenteditable=true]")).toHaveCount(0); await page.locator("#duvidas").evaluate(node => node.scrollIntoView({behavior:"instant"}));
-  const titleLeft = await page.locator("#faq-title").evaluate(node => node.getBoundingClientRect().left), faqLeft = await page.locator("#duvidas summary").first().evaluate(node => node.getBoundingClientRect().left);
+  const titleLeft = await page.locator("#questions-title").evaluate(node => node.getBoundingClientRect().left), faqLeft = await page.locator("#duvidas summary").first().evaluate(node => node.getBoundingClientRect().left);
   expect(Math.abs(faqLeft-titleLeft)).toBeLessThan(2); expect(errors).toEqual([]);
 });

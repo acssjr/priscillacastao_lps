@@ -31,7 +31,9 @@ export function ViewTracker({ pathname }: { pathname: string }) {
     const onToggle = ({ target }: Event) => {
       if (!(target instanceof HTMLDetailsElement)) return;
       if (!target.open) bornOpen.delete(target);
-      else if (target.dataset.trackDetail && !bornOpen.has(target)) trackEvent({ name: "detail_open", detail: target.dataset.trackDetail });
+      else if (bornOpen.has(target)) return;
+      else if (target.dataset.trackQuestion) trackEvent({ name: "faq_open", question: target.dataset.trackQuestion });
+      else if (target.dataset.trackDetail) trackEvent({ name: "detail_open", detail: target.dataset.trackDetail });
     };
     document.addEventListener("toggle", onToggle, true);
     return () => {

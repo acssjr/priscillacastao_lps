@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { CatalogTransition } from "@/components/navigation/CatalogTransition";
@@ -8,8 +8,8 @@ import { SEARCH_CONSOLE_TOKEN } from "@/lib/google-analytics";
 import { DEFAULT_SITE_URL } from "@/lib/whatsapp";
 import "./globals.css";
 
-const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const editorial = Newsreader({ subsets: ["latin"], variable: "--font-editorial", display: "swap" });
+// Not preloaded: the landing pages, /links and /catalogo use Saans, and this one would compete with their first photo.
+const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(DEFAULT_SITE_URL),
@@ -39,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth" className={`${sans.variable} ${editorial.variable}`}>
+    <html lang="pt-BR" data-scroll-behavior="smooth" className={sans.variable}>
       <body>
         <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
         <PageTransition />

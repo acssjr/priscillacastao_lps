@@ -21,24 +21,23 @@ export function editableField(campaign: LandingCampaign, id: unknown) {
   if (value && typeof value === "object" && "src" in value) return { path, value, kind: "image" as const, label: fieldLabel(String(path.at(-1))) };
   return null;
 }
-export function sectionForField(id: string) { return sections.find(section => editableKeys(section.id).includes(id.split(".")[0]))?.id || "hero"; }
+export function sectionForField(id: string) { return sections.find(section => editableKeys(section.id).includes(id.split(".")[0]))?.id || "opening"; }
 export function editorGroups(section: string): { title: string; paths: FieldPath[] }[] {
   const group = (title: string, root: string, keys: string[]) => ({title,paths:keys.map(key => [root,key])});
-  if (section === "hero") return [group("Mensagem principal","hero",["eyebrow","title","titleEmphasis","body"]),group("Botão e orientação","hero",["cta","ctaNote","location"]),group("Diferenciais da aula","hero",["proofPoints"]),group("Foto e enquadramento","hero",["image"])];
-  if (section === "method") return [group("Mensagem principal","method",["eyebrow","title","highlight","body"]),group("Pilares do método","method",["pillars"]),group("Imagem do método","method",["image"])];
-  if (section === "proof") return [group("Mensagem principal","proof",["eyebrow","title","cta"]),group("Benefícios da aula","proof",["slides"]),group("Foto e enquadramento","proof",["poster"])];
-  if (section === "formats") return [group("Apresentação dos formatos","formats",["eyebrow","title","note"]),{title:"Opções de aula",paths:[["offers"]]},group("Grupos e workshops","formats",["alternative"])];
-  if (section === "about") return [group("Apresentação de Priscilla","about",["eyebrow","title","body"]),group("Foto e enquadramento","about",["image"])];
-  if (section === "faq") return [group("Apresentação das dúvidas","faq",["eyebrow","title"]),group("Perguntas e respostas","faq",["items"])];
-  if (section === "process") return [group("Apresentação do contato","process",["eyebrow","title"]),group("Passos para começar","process",["steps"])];
-  if (section === "contact") return [group("WhatsApp","whatsapp",["phone"]),group("Mensagens dos botões","whatsapp",["messages"]),{title:"Instagram",paths:[["instagram"]]}];
-  if (section === "navigation") return [{title:"Links do menu",paths:[["navigation"]]},group("Botões do menu","ui",["headerCta","mobileMenuCta"]),group("Rodapé","ui",["footerDescription","footerMethodLabel"]),group("Agendamento fixo","ui",["sticky"]),group("Descrição dos benefícios","ui",["recognitionAriaLabel"])];
-  return [group(section === "meta" ? "Busca e compartilhamento" : "Mensagem principal",section,section === "meta" ? ["title","description","ogAlt"] : section === "closing" ? ["eyebrow","title","body","cta"] : ["eyebrow","title","body"])];
-}
-export function changeText(campaign: LandingCampaign, path: FieldPath, value: string) {
-  let next = setAt(campaign,path,value);
-  // A title remains editable without requiring the user to repair a stale highlight.
-  if (path.join(".") === "hero.title" && value.trim() && !value.toLocaleLowerCase("pt-BR").includes(next.hero.titleEmphasis.toLocaleLowerCase("pt-BR"))) next = setAt(next,["hero","titleEmphasis"],value.trim());
-  if (path.join(".") === "method.title" && value.trim() && !value.toLocaleLowerCase("pt-BR").includes(next.method.highlight.toLocaleLowerCase("pt-BR"))) next = setAt(next,["method","highlight"],value.trim());
-  return next;
+  const button = (root: string) => group("Botão e mensagem do WhatsApp",root,["cta","message"]);
+  switch (section) {
+    case "opening": return [group("Mensagem principal","opening",["title","body","roles"]),group("Botão e mensagem do WhatsApp","opening",["cta","message","note"]),group("Foto e enquadramento","opening",["image"])];
+    case "doubts": return [group("Mensagem principal","doubts",["title","note"]),group("Frases e respostas","doubts",["options"])];
+    case "roles": return [group("Mensagem principal","roles",["title","body"]),group("Conduzir, ser conduzido e os dois","roles",["options"]),group("Foto e enquadramento","roles",["image"])];
+    case "approach": return [group("Frase grande","approach",["title","body"]),group("Como é a sua aula, em três passos","lesson",["shown","title","steps"])];
+    case "practice": return [group("Mensagem principal","practice",["title","body"]),button("practice")];
+    case "comments": return [group("Mensagem principal","comments",["title"]),group("Comentários","comments",["quotes"])];
+    case "ball": return [group("Mensagem principal","ball",["title"])];
+    case "classes": return [group("Mensagem principal","classes",["title"]),group("Aulas","classes",["individual","dupla"]),group("Grupo","classes",["group"])];
+    case "story": return [group("Apresentação de Priscilla","story",["title","body","ending"]),group("Anos","story",["milestones"]),group("Foto e enquadramento","story",["image"])];
+    case "questions": return [group("Apresentação das dúvidas","questions",["title"]),group("Perguntas e respostas","questions",["items"])];
+    case "farewell": return [group("Mensagem principal","farewell",["title","body"]),button("farewell")];
+    case "contact": return [group("WhatsApp","whatsapp",["phone"]),{title:"Instagram",paths:[["instagram"]]},group("Botões do topo e flutuante","contacts",["header","floating"])];
+    default: return [group("Busca e compartilhamento","search",["title","description","ogAlt"])];
+  }
 }

@@ -8,7 +8,6 @@ import { campaignIds, campaignNames, defaults, sections, editableKeys, validateC
 import type { CampaignId } from "@/content/landing-pages/registry";
 import type { Snapshot } from "@/lib/cms/snapshot";
 import { setAt, type FieldPath } from "./section-editor";
-import { changeText } from "@/lib/cms/editor-structure";
 import { VisualEditor } from "./visual-editor";
 import { AdminSidebar, useAdminSidebar } from "./admin-sidebar";
 import { AccessLoading } from "./access-loading";
@@ -34,7 +33,7 @@ export function AdminPanel({ mode, initial }: { mode: Mode; initial?: Snapshot }
   const [snapshot, setSnapshot] = useState(initial);
   const [values, setValues] = useState<ContentValues>(initial?.draft || defaults);
   const [campaignId, setCampaignId] = useState<CampaignId>("forro-do-zero");
-  const [sectionId, setSectionId] = useState("hero");
+  const [sectionId, setSectionId] = useState("opening");
   const [view, setView] = useState<View>("editor");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -73,7 +72,7 @@ export function AdminPanel({ mode, initial }: { mode: Mode; initial?: Snapshot }
   function edit(next: ContentValues) {
     setPast(list => [...list.slice(-29), values]); setFuture([]); setValues(next); setNotice(""); setError("");
   }
-  function update(path: FieldPath, value: unknown) { edit({ ...values, [campaignId]: typeof value === "string" ? changeText(values[campaignId], path, value) : setAt(values[campaignId], path, value) }); }
+  function update(path: FieldPath, value: unknown) { edit({ ...values, [campaignId]: setAt(values[campaignId], path, value) }); }
   function undo() {
     if (!past.length) return;
     setFuture(list => [values, ...list]); setValues(past.at(-1)!); setPast(list => list.slice(0, -1));

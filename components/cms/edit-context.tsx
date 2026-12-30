@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { fieldLabel } from "@/lib/cms/catalog";
+import { fieldLabel } from "@/lib/cms/labels";
 export type Editing = { enabled: boolean; selected: string | null; select: (id: string) => void; change: (id: string, value: string) => void };
 export const EditContext = createContext<Editing | null>(null);
 export function useVisualEditing() { return useContext(EditContext); }

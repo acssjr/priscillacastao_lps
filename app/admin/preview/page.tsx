@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/cms/auth";
+import { resolvePublicContact } from "@/lib/cms/public";
 import { readState } from "@/lib/cms/store";
 import { campaignIds } from "@/lib/cms/catalog";
 import { LivePreview } from "@/components/cms/live-preview";
@@ -9,5 +10,6 @@ export default async function PreviewPage({ searchParams }: { searchParams: Prom
   if (!await currentUser()) redirect("/admin");
   const { campaign, edit } = await searchParams;
   const id = campaignIds.find(id => id === campaign) || "forro-do-zero";
-  return <LivePreview initial={(await readState()).draft[id]} editable={edit === "1"} />;
+  const [state, { catalogPrices }] = await Promise.all([readState(), resolvePublicContact()]);
+  return <LivePreview initial={state.draft[id]} prices={catalogPrices} editable={edit === "1"} />;
 }

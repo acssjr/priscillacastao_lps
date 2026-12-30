@@ -1,5 +1,5 @@
 import { DEFAULT_WHATSAPP_PHONE } from "@/lib/whatsapp";
-import { LandingCampaignSchema } from "./schema";
+import { PreviousCampaignSchema } from "./schema";
 
 const heroImage = {
   src: "/images/cutouts/priscilla-castao-ensaio-03-cutout.webp",
@@ -29,7 +29,7 @@ const rootsPoster = {
   height: 1672,
 };
 
-export const forroRootsCampaign = LandingCampaignSchema.parse({
+export const forroRootsCampaign = PreviousCampaignSchema.parse({
   id: "forro-roots",
   route: "/forro-roots",
   meta: {
