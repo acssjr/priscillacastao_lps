@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { resolvePublicContact } from "@/lib/cms/public";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { ConsentChoice } from "@/components/consent/ConsentChoice";
 import styles from "./privacy.module.css";
 
 export const metadata: Metadata = {
@@ -15,9 +16,10 @@ export default async function PrivacyPage() {
     <main className={styles.page}>
       <Link href="/">Voltar para a página de aulas</Link>
       <h1>Política de privacidade</h1>
-      <p>Esta página apresenta as aulas de forró de Priscilla Castão. A versão de apresentação não envia formulários nem solicita dados pessoais.</p>
-      <h2>Dados de campanha e navegação</h2>
-      <p>Antes da publicação, ferramentas de medição para Google Ads e Meta poderão ser configuradas com consentimento. Os eventos da página não devem conter nome, telefone nem o conteúdo da conversa.</p>
+      <p>Esta página apresenta as aulas de forró de Priscilla Castão. O agendamento online pede nome e WhatsApp para marcar a aula.</p>
+      <h2>Medição de visitas</h2>
+      <p>Se você aceitar, o Google Analytics registra, com cookies, as páginas visitadas e os cliques em botões e links, além de dados do aparelho e a localização aproximada. Nome, telefone do visitante e o conteúdo da conversa não são enviados. Sem o seu aceite, a medição fica desligada.</p>
+      <ConsentChoice />
       <h2>WhatsApp e Instagram</h2>
       <p>Os links para WhatsApp e Instagram levam a serviços externos, sujeitos às políticas dessas plataformas. A mensagem sugerida no WhatsApp pode ser editada antes do envio.</p>
       <h2>Contato</h2>
