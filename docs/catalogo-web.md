@@ -203,3 +203,12 @@ Hover dos CTAs acompanha o curso pela variável --course-action-hover: terracota
 ### Abertura sem aguardar ilustrações fora da primeira tela
 CatalogTransition libera a revelação no primeiro frame após o commit da rota, sem aguardar document.fonts.ready ou decode de todas as imagens. A espera anterior incluía imagens lazy e chegava ao timeout de4s. Mantidos cobertura enquanto a rota não chega, animação de entrada, navegação no mesmo documento, retorno sem repetir loader e teclado imediato. Regressão bloqueia as ilustrações e exige abertura independente delas.
 Medição pontual em Chromium535×668 com atraso artificial de6s nas ilustrações: produção anterior5786ms até idle (rota871ms); correção local2077ms (rota1255ms). Não representa Core Web Vitals de usuários reais. Quatro regressões de navegação e ESLint aprovados.
+
+## Dezembro de 2026: visual da nova identidade
+
+`/catalogo` e `/links` foram refeitos com as peças de `components/brand` (Next.js e CSS Modules). O texto do catálogo fica em `content/catalog-page.ts`; preços, telefone e mensagem continuam vindo do painel. As decisões anteriores deste documento sobre feixes de borda, carrossel, painel de dança híbrida e passos fixos não valem mais para essas duas páginas.
+
+- Links da primeira tela percorrem a página até a seção (`PageMotion`); qualquer gesto devolve o controle, e quem prefere menos movimento vai direto.
+- O vídeo da aula tem versão AV1 e reserva H.264, em 1080 e 720 px, escolhidas por `LoopVideo`.
+- O símbolo do WhatsApp é o original, de `public/brand/whatsapp-simple-icons.svg`.
+- Priscilla também dá aula na casa do aluno, com deslocamento pago pelo aluno.

@@ -140,3 +140,7 @@ Validação: 15 dimensões de 320 a 1920px, incluindo tablets em ambas as orient
 ### Correção do escopo da abertura
 
 O usuário esclareceu que queria retirar apenas o deslocamento do P até o topo. Abertura restaurada com P estático, fundo vinho/bordô, logo translúcida e progresso de 1 a 100%. O overlay desaparece em 250ms após 1000ms de preparação mínima, total nominal de 1,25s; recursos lentos podem prolongar a preparação. Retrato e cartões retomam a entrada suave. Implementação usa animações nativas do navegador, sem voltar a importar GSAP nem duplicar downloads dos SVGs. Os ajustes de responsividade, pesos de fonte e navegação permanecem. A medição histórica acima corresponde à revisão sem loader; não é uma nova medição desta correção. Lint, tipos e build aprovados; navegador confirmou P imóvel, saída completa, movimento reduzido e conteúdo disponível sem JavaScript.
+
+## Dezembro de 2026
+
+`/links` segue a identidade nova, na mesma família de `/catalogo`. O visual descrito acima ficou no histórico; `/agendar` ainda usa `app/links/page.module.css` e `Entrance.tsx`.

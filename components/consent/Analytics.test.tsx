@@ -30,7 +30,28 @@ it("loads nothing until the visitor accepts", async () => {
   // gtag.js ignores plain arrays: every queued command must be an `arguments` object.
   const queued = window.dataLayer!.filter((entry) => Object.prototype.toString.call(entry) === "[object Arguments]");
   const sent = queued.map((entry) => Array.from(entry as unknown as ArrayLike<unknown>));
-  expect(sent).toContainEqual(["event", "whatsapp_click", { placement: "hero", offer: "individual" }]);
+  expect(sent).toContainEqual(["event", "whatsapp_click", { page_type: "landing", audience: "iniciante", placement: "hero", offer: "individual" }]);
+});
+
+it("keeps ads denied and never enables ad signals", async () => {
+  writeConsent("accepted");
+  render(<Analytics hostname={HOST} />);
+  const sent = window.dataLayer!.map((entry) => Array.from(entry as unknown as ArrayLike<unknown>));
+  expect(sent).toContainEqual(["consent", "default", { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" }]);
+  expect(sent).toContainEqual(["config", "G-89NF5VV9NW", expect.objectContaining({ allow_google_signals: false, allow_ad_personalization_signals: false })]);
+});
+
+it("keeps the campaign of the first page when the visitor accepts later", async () => {
+  vi.resetModules();
+  window.history.replaceState(null, "", "/?utm_source=instagram&utm_medium=bio&utm_campaign=link_bio");
+  const { Analytics: Fresh } = await import("./Analytics");
+  const view = render(<Fresh hostname={HOST} />);
+  window.history.replaceState(null, "", "/");
+  pathname = "/catalogo";
+  view.rerender(<Fresh hostname={HOST} />);
+  await userEvent.click(screen.getByRole("button", { name: "Aceitar" }));
+  const config = window.dataLayer!.map((entry) => Array.from(entry as unknown as ArrayLike<unknown>)).find(([command]) => command === "config");
+  expect(config?.[2]).toMatchObject({ campaign_source: "instagram", campaign_medium: "bio", campaign_name: "link_bio" });
 });
 
 it("keeps measurement off after a refusal", async () => {

@@ -46,7 +46,7 @@ export function MobileStickyCta({ campaign }: { campaign: LandingCampaign }) {
         phone={campaign.whatsapp.phone}
         message={campaign.whatsapp.messages.general}
         placement="sticky"
-        offer="individual"
+        offer="a-definir"
         tabIndex={visible ? 0 : -1}
       >
         <span className={styles.mobileStickyLabelMobile}><CmsText field="ui.sticky.mobileLabel" value={campaign.ui.sticky.mobileLabel} /></span>

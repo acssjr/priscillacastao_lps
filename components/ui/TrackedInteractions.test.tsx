@@ -22,7 +22,8 @@ it("tracks proof access without removing native link behavior", async () => {
   await userEvent.click(link);
   expect(window.dataLayer).toContainEqual({
     event: "proof_open",
-    campaign: "forro-do-zero",
+    page_type: "landing",
+    audience: "iniciante",
     source: "instagram",
   });
 });
@@ -40,7 +41,8 @@ it("tracks a FAQ only when it opens", () => {
   fireEvent(details, new Event("toggle"));
   expect(window.dataLayer).toContainEqual({
     event: "faq_open",
-    campaign: "forro-do-zero",
+    page_type: "landing",
+    audience: "iniciante",
     question: "Preciso levar um par?",
   });
 });

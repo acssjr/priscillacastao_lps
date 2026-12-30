@@ -70,7 +70,7 @@ export function MobileMenu({ campaign }: { campaign: LandingCampaign }) {
               phone={campaign.whatsapp.phone}
               message={campaign.whatsapp.messages.general}
               placement="mobile_menu"
-              offer="individual"
+              offer="a-definir"
             >
               <CmsText field="ui.mobileMenuCta" value={campaign.ui.mobileMenuCta} />
             </WhatsAppLink>
