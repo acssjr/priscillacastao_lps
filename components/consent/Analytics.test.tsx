@@ -27,7 +27,9 @@ it("loads nothing until the visitor accepts", async () => {
   expect(screen.queryByRole("button", { name: "Aceitar" })).toBeNull();
 
   trackEvent({ name: "whatsapp_click", placement: "hero", offer: "individual" });
-  const sent = window.dataLayer!.map((entry) => Array.from(entry as unknown as ArrayLike<unknown>));
+  // gtag.js ignores plain arrays: every queued command must be an `arguments` object.
+  const queued = window.dataLayer!.filter((entry) => Object.prototype.toString.call(entry) === "[object Arguments]");
+  const sent = queued.map((entry) => Array.from(entry as unknown as ArrayLike<unknown>));
   expect(sent).toContainEqual(["event", "whatsapp_click", { placement: "hero", offer: "individual" }]);
 });
 
@@ -51,7 +53,20 @@ it.each([
   ["/", "agendamento-priscilla.vercel.app"],
 ])("stays out of %s on %s", (path, host) => {
   pathname = path;
-  render(<Analytics hostname={host} />);
+  const view = render(<Analytics hostname={host} />);
   expect(screen.queryByRole("button", { name: "Aceitar" })).toBeNull();
+  view.unmount();
+
+  writeConsent("accepted");
+  render(<Analytics hostname={host} />);
   expect(screen.queryByTestId("ga")).toBeNull();
+});
+
+it("switches a loaded tag off when the visitor moves to booking", () => {
+  writeConsent("accepted");
+  const view = render(<Analytics hostname={HOST} />);
+  expect(Reflect.get(window, "ga-disable-G-89NF5VV9NW")).toBe(false);
+  pathname = "/agendar";
+  view.rerender(<Analytics hostname={HOST} />);
+  expect(Reflect.get(window, "ga-disable-G-89NF5VV9NW")).toBe(true);
 });

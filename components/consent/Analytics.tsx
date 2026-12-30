@@ -17,9 +17,9 @@ export function Analytics({ hostname }: { hostname?: string }) {
   const load = allowed && consent === "accepted" && isMeasuredHost(host);
 
   useEffect(() => {
-    if (consent === "rejected") Reflect.set(window, `ga-disable-${GA_MEASUREMENT_ID}`, true);
+    // A loaded gtag keeps running across client-side navigation, so switch it off wherever it must not measure.
+    Reflect.set(window, `ga-disable-${GA_MEASUREMENT_ID}`, !load);
     if (!load) return;
-    Reflect.set(window, `ga-disable-${GA_MEASUREMENT_ID}`, false);
     if (window.gtag) return;
     window.dataLayer ??= [];
     window.gtag = function gtag() {
