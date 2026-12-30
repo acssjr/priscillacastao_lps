@@ -9,10 +9,13 @@ let pathname = "/";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 vi.mock("next/script", () => ({ default: ({ src }: { src: string }) => <span data-testid="ga" data-src={src} /> }));
 
-const HOST = "priscillacastao-lps.vercel.app";
+const HOST = "priscillacastao.com.br";
+const ads = vi.hoisted(() => ({ ADS_CONVERSION: undefined as { id: string; whatsapp: string } | undefined }));
+vi.mock("@/lib/google-ads", () => ads);
 
 beforeEach(() => {
   pathname = "/";
+  ads.ADS_CONVERSION = undefined;
   localStorage.clear();
   delete window.dataLayer;
   delete window.gtag;
@@ -33,7 +36,7 @@ it("loads nothing until the visitor accepts", async () => {
   expect(sent).toContainEqual(["event", "whatsapp_click", { page_type: "landing", audience: "iniciante", placement: "hero", offer: "individual" }]);
 });
 
-it("keeps ads denied and never enables ad signals", async () => {
+it("keeps ads denied while there is no ads account", async () => {
   writeConsent("accepted");
   render(<Analytics hostname={HOST} />);
   const sent = window.dataLayer!.map((entry) => Array.from(entry as unknown as ArrayLike<unknown>));
@@ -52,6 +55,28 @@ it("keeps the campaign of the first page when the visitor accepts later", async 
   await userEvent.click(screen.getByRole("button", { name: "Aceitar" }));
   const config = window.dataLayer!.map((entry) => Array.from(entry as unknown as ArrayLike<unknown>)).find(([command]) => command === "config");
   expect(config?.[2]).toMatchObject({ campaign_source: "instagram", campaign_medium: "bio", campaign_name: "link_bio" });
+});
+
+it("measures ad results after the acceptance, without personalized ads", async () => {
+  vi.resetModules();
+  ads.ADS_CONVERSION = { id: "AW-1", whatsapp: "AW-1/abc" };
+  window.history.replaceState(null, "", "/?gclid=clique-1");
+  const { Analytics: Fresh } = await import("./Analytics");
+  const { trackEvent: track } = await import("@/lib/analytics");
+  const view = render(<Fresh hostname={HOST} />);
+  window.history.replaceState(null, "", "/catalogo");
+  pathname = "/catalogo";
+  view.rerender(<Fresh hostname={HOST} />);
+  await userEvent.click(screen.getByRole("button", { name: "Aceitar" }));
+  // The click that paid for the visit is back in the address before Google reads it.
+  expect(window.location.search).toBe("?gclid=clique-1");
+  track({ name: "whatsapp_click", placement: "catalog_help", offer: "ajuda-para-escolher" });
+  track({ name: "section_view", section: "formatos" });
+  const sent = window.dataLayer!.map((entry) => Array.from(entry as unknown as ArrayLike<unknown>));
+  expect(sent).toContainEqual(["consent", "default", { analytics_storage: "granted", ad_storage: "granted", ad_user_data: "granted", ad_personalization: "denied" }]);
+  expect(sent).toContainEqual(["config", "AW-1", { allow_ad_personalization_signals: false }]);
+  expect(sent.filter(([, name]) => name === "conversion")).toEqual([["event", "conversion", { send_to: "AW-1/abc" }]]);
+  window.history.replaceState(null, "", "/");
 });
 
 it("keeps measurement off after a refusal", async () => {

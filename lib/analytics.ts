@@ -1,5 +1,6 @@
 import type { OfferKey } from "@/content/landing-pages/schema";
 import { readConsent } from "./consent";
+import { ADS_CONVERSION } from "./google-ads";
 
 export type CatalogItemId =
   | "aula-individual-1"
@@ -72,6 +73,7 @@ export function trackEvent(event: TrackingEvent): void {
     const params = { ...PAGE_CONTEXT[window.location.pathname], ...offer, ...payload };
     window.dataLayer.push({ event: name, ...params });
     window.gtag?.("event", name, params);
+    if (name === "whatsapp_click" && ADS_CONVERSION) window.gtag?.("event", "conversion", { send_to: ADS_CONVERSION.whatsapp });
   } catch {
     // Analytics is optional and must never block a user action.
   }
