@@ -12,6 +12,7 @@ export type TrackingEvent =
 declare global {
   interface Window {
     dataLayer?: Array<Record<string, unknown>>;
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
@@ -21,7 +22,9 @@ export function trackEvent(event: TrackingEvent): void {
     window.dataLayer ??= [];
     const { name, ...payload } = event;
     const campaign = document.querySelector<HTMLElement>("[data-campaign]")?.dataset.campaign;
-    window.dataLayer.push({ event: name, ...(campaign ? { campaign } : {}), ...payload });
+    const params = { ...(campaign ? { campaign } : {}), ...payload };
+    window.dataLayer.push({ event: name, ...params });
+    window.gtag?.("event", name, params);
   } catch {
     // Analytics is optional and must never block a user action.
   }
