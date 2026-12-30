@@ -1,93 +1,66 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Image from "next/image";
-import localFont from "next/font/local";
-import { buildProfileLinks } from "@/content/profile-links";
-import { resolvePublicContact } from "@/lib/cms/public";
-import styles from "./page.module.css";
-import { Entrance } from "./Entrance";
-import type { TrackingEvent } from "@/lib/analytics";
+import brand from "@/components/brand/brand.module.css";
+import { saans } from "@/components/brand/fonts";
+import { ChevronRight, WhatsAppIcon } from "@/components/brand/Icons";
+import { Photo } from "@/components/brand/Photo";
 import { FeedbackLink } from "@/components/navigation/FeedbackLink";
-import beam from "@/components/ui/WhatsAppLink.module.css";
-
-const saans = localFont({
-  src: [
-    { path: "./fonts/Saans-TRIAL-Regular.woff2", weight: "400" },
-    { path: "./fonts/Saans-TRIAL-Bold.woff2", weight: "700" },
-  ], display: "swap",
-});
+import { bioContact } from "@/content/catalog-contact";
+import { shortPrice, type TrackingEvent } from "@/lib/analytics";
+import { DEFAULT_BOOKING_SETTINGS } from "@/lib/booking-settings";
+import { resolvePublicContact } from "@/lib/cms/public";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import styles from "./links.module.css";
 
 export const metadata: Metadata = {
   title: "Priscilla Castão | Meus links",
-  description: "Aulas, portfólio e trajetória de Priscilla Castão.",
+  description: "Aulas de forró com Priscilla Castão em Salvador: valores, contato e trajetória.",
   robots: { index: false, follow: false },
   openGraph: {
     title: "Priscilla Castão | Meus links",
-    description: "Catálogo de aulas, contato e trajetória de Priscilla Castão.",
+    description: "Aulas de forró em Salvador: valores, contato e trajetória.",
     url: "/links", type: "website", locale: "pt_BR", siteName: "Priscilla Castão",
     images: [{ url: "/images/priscilla-catalogo-retrato.webp", width: 1000, height: 966, alt: "Priscilla Castão, professora de forró" }],
   },
   twitter: { card: "summary_large_image" },
 };
 
-function Arrow({ down = false }: { down?: boolean }) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={down ? "M5 12h14m-6-6 6 6-6 6" : "M6 18 18 6M6 6h12v12"} /></svg>;
-}
+export const viewport: Viewport = { themeColor: "#2b170e" };
 
-function HoverBeam() {
-  return <span className={`${beam.rim} ${styles.hoverBeam}`} aria-hidden="true" />;
-}
+type BioLink = Extract<TrackingEvent, { name: "bio_link_click" }>["link_id"];
+const opened = (link_id: BioLink): TrackingEvent[] => [{ name: "bio_link_click", link_id }];
+
+const paths: Array<{ id: BioLink; href: string; label: string }> = [
+  { id: "comecar", href: "/", label: "Nunca dancei forró" },
+  { id: "ja_danca", href: "/evolua-no-forro", label: "Já danço e quero melhorar" },
+  { id: "roots", href: "/forro-roots", label: "Quero aprender roots" },
+  { id: "trajetoria", href: "/#sobre", label: "Minha trajetória" },
+];
 
 export default async function LinksPage() {
   const contact = await resolvePublicContact();
-  const links = buildProfileLinks({
-    phone: contact.whatsappPhone,
-    instagram: contact.instagramUrl,
-    inquiryMessage: contact.inquiryMessage,
-  });
+  // A message written in the panel wins over the default one.
+  const message = contact.inquiryMessage === DEFAULT_BOOKING_SETTINGS.inquiryMessage ? bioContact.message : contact.inquiryMessage;
 
-  const bio = (link_id: Extract<TrackingEvent, { name: "bio_link_click" }>["link_id"]): TrackingEvent[] => [{ name: "bio_link_click", link_id }];
-  const cards: Array<{ title: string; action: string; href: string; kind: string; external: boolean; tracking: TrackingEvent[] }> = [
-    { title: "Aulas e Cursos", action: "Já sabe o que procura? Agende a sua aula comigo", href: links.whatsapp, kind: "aulas", external: true, tracking: [{ name: "whatsapp_click", placement: "bio_card", offer: "a-definir" }] },
-    { title: "Meu portfólio", action: "Conheça mais da minha dança", href: links.portfolio || "/#aulas", kind: "portfolio", external: false, tracking: bio("portfolio") },
-    { title: "Minha trajetória", action: "Conheça minha história", href: links.release || "/#sobre", kind: "trajectory", external: false, tracking: bio("trajetoria") },
-    { title: "A dança continua", action: "Volte ao Instagram", href: links.instagram, kind: "instagram", external: true, tracking: bio("instagram") },
-  ];
-
-  return <main id="conteudo" className={`${saans.className} ${styles.page}`}>
-    <Entrance />
-    <noscript><style>{`.${styles.entrance}{display:none!important}`}</style></noscript>
-    <div className={styles.pageWatermark} aria-hidden="true" />
-    <div className={styles.canvas}>
-      <header className={styles.topbar}>
-        <span className={styles.brandMark} aria-hidden="true" />
-      </header>
-
-      <div className={styles.composition}>
-        <section className={styles.portraitPanel} aria-label="Priscilla Castão, professora de forró">
-          <Image src="/images/priscilla-catalogo-retrato.webp" alt="Priscilla Castão sorrindo em frente a um vitral" fill sizes="(min-width: 1360px) 664px, (min-width: 1024px) calc((100vw - 104px) * .5283), (min-width: 720px) 672px, calc(100vw - 32px)" fetchPriority="high" loading="eager" className={styles.mainPhoto} />
-          <div className={styles.photoVeil} />
-          <div className={styles.signature}>
-            <h1><span className={styles.srOnly}>Priscilla Castão</span><span className={styles.logo} aria-hidden="true" /></h1>
-            <FeedbackLink href={links.catalog} tracking={bio("catalogo")} feedback="Abrindo o catálogo de aulas…" prefetch className={styles.heroAction}><HoverBeam />Conheça as aulas <Arrow /></FeedbackLink>
-          </div>
-          <p className={styles.linksHint}>Veja todos os meus links</p>
-        </section>
-
-        <span className={styles.notchButton} aria-hidden="true"><Arrow down /></span>
-
-        <nav id="links-rapidos" tabIndex={-1} className={styles.cardStack} aria-label="Links da Priscilla">
-          {cards.map(card => <FeedbackLink key={card.kind} href={card.href} tracking={card.tracking} feedback={card.kind === "aulas" ? "Abrindo o WhatsApp…" : card.kind === "instagram" ? "Abrindo o Instagram…" : "Abrindo a página…"} target={card.external ? "_blank" : undefined} rel={card.external ? "noopener noreferrer" : undefined} className={`${styles.card} ${styles[card.kind]}`}>
-            <HoverBeam />
-            <span className={styles.cardWatermark} aria-hidden="true" />
-            <div className={styles.cardVeil} />
-            <div className={styles.cardText}><h2>{card.title}</h2><span>{card.action}</span></div>
-          </FeedbackLink>)}
-        </nav>
-      </div>
-      <footer className={styles.footer} aria-label="Rodapé">
-        <span className={styles.footerBrand} role="img" aria-label="Priscilla Castão" />
-        <p>Forró universitário, roots e dança híbrida.</p>
-      </footer>
+  return <main id="conteudo" className={`${saans.className} ${brand.page} ${styles.bio}`}>
+    <div className={styles.portrait}>
+      <Photo priority alt="Priscilla Castão sorrindo em frente a um vitral" phone={{ src: "/images/priscilla-catalogo-retrato.webp", width: 1000, height: 966, sizes: "(min-width: 900px) 60vw, 110vw" }} />
+      <h1>
+        {/* eslint-disable-next-line @next/next/no-img-element -- vector logo */}
+        <img src="/brand/logo-professora-horizontal.svg" width={1887} height={382} alt="Priscilla Castão, professora de forró" />
+      </h1>
+    </div>
+    <div className={`${styles.paths} ${brand.edge}`}>
+      <FeedbackLink href="/catalogo" tracking={opened("catalogo")} feedback="Abrindo o catálogo de aulas…" prefetch className={styles.catalog} data-catalog-enter>
+        <div><h2>Aulas e valores</h2><p>A partir de {shortPrice(contact.catalogPrices.individualSingle)}, em Salvador.</p></div>
+        <Image src="/images/marca/figura-duas.webp" alt="" width={376} height={620} sizes="150px" quality={85} loading="eager" />
+      </FeedbackLink>
+      <FeedbackLink href={buildWhatsAppUrl(contact.whatsappPhone, message)} tracking={[{ name: "whatsapp_click", placement: "bio_card", offer: "a-definir" }]} target="_blank" rel="noopener noreferrer" feedback="Abrindo o WhatsApp…" className={`${brand.button} ${styles.book}`} data-catalog-enter><WhatsAppIcon />{bioContact.label}</FeedbackLink>
+      <nav className={styles.choices} aria-label="Páginas" data-catalog-enter>
+        <h2>Por onde você quer começar?</h2>
+        <ul>{paths.map((path) => <li key={path.id}><FeedbackLink href={path.href} tracking={opened(path.id)} feedback="Abrindo a página…"><span>{path.label}</span><ChevronRight /></FeedbackLink></li>)}</ul>
+      </nav>
+      <footer className={styles.footer}><FeedbackLink href={contact.instagramUrl} tracking={opened("instagram")} feedback="Abrindo o Instagram…" target="_blank" rel="noopener noreferrer">Voltar ao Instagram</FeedbackLink></footer>
     </div>
   </main>;
 }

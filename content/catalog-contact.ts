@@ -26,15 +26,15 @@ const OPTIONS: Record<CatalogItemId, Option> = {
   },
   "aula-dupla": {
     name: "Aula em dupla", category: "aula", price: "dupla",
-    label: "Vamos aprender em dupla",
-    opening: (price) => `Oi, Priscilla! Quero uma aula em dupla (${price} para a dupla).`,
-    questions: ["Experiência de cada pessoa:", "O que a gente quer aprender:", "Dias e horários bons para a dupla:"],
+    label: "A gente vem em dupla",
+    opening: (price) => `Oi, Priscilla! Quero uma aula em dupla (${price} pra dupla).`,
+    questions: ["Experiência de cada pessoa:", "O que a gente quer aprender:", "Dias e horários bons pra dupla:"],
   },
   "aula-grupo": {
     name: "Aula em grupo", category: "aula", price: "grupo",
     label: "Já tenho meu grupo",
-    opening: (price) => `Oi, Priscilla! Quero uma aula para um grupo de 4 pessoas (${price} para o grupo).`,
-    questions: ["O grupo já dança?", "Estilo (universitário, roots ou híbrida):", "Dias e horários bons para o grupo:"],
+    opening: (price) => `Oi, Priscilla! Quero uma aula pra um grupo de 4 pessoas (${price} no total).`,
+    questions: ["O grupo já dança?", "Estilo (universitário, roots ou híbrida):", "Dias e horários bons pro grupo:"],
   },
   "curso-consciencia-corporal": {
     name: "Curso de consciência corporal", category: "curso", price: "courseSingle",
@@ -44,7 +44,7 @@ const OPTIONS: Record<CatalogItemId, Option> = {
   },
   "curso-musicalidade": {
     name: "Curso de musicalidade", category: "curso", price: "courseSingle",
-    label: "Quero dançar a música",
+    label: "Quero sentir a música",
     opening: (price) => `Oi, Priscilla! Quero fazer o curso de musicalidade (${price}).`,
     questions: ["Há quanto tempo danço:", "Minha maior dúvida com a música:", DATES],
   },
@@ -56,7 +56,7 @@ const OPTIONS: Record<CatalogItemId, Option> = {
   },
   "curso-combo-3": {
     name: "Combo dos 3 cursos", category: "curso", price: "courseCombo",
-    label: "Quero fazer os três cursos",
+    label: "Quero os três",
     opening: (price) => `Oi, Priscilla! Quero fazer os 3 cursos (${price}).`,
     questions: ["Há quanto tempo danço:", "Por qual quero começar:", DATES],
   },
@@ -76,8 +76,18 @@ export function buildCatalogContact(id: CatalogItemId, prices: CatalogPricingSet
 }
 
 export const catalogHelp = {
-  label: "Quero ajuda para escolher",
-  message: compose("Oi, Priscilla! Vi os valores no catálogo e quero ajuda para escolher.", ["Já danço forró?", "O que quero aprender:", "Vou só ou com alguém?"]),
+  label: "Quero ajuda pra escolher",
+  message: compose("Oi, Priscilla! Vi os valores no catálogo e quero ajuda pra escolher.", ["Já danço forró?", "O que quero aprender:", "Vou só ou com alguém?"]),
+};
+
+export const catalogQuestion = {
+  label: "Tirar uma dúvida",
+  message: "Oi, Priscilla! Tô vendo seu catálogo e fiquei com uma dúvida:",
+};
+
+export const bioContact = {
+  label: "Quero marcar minha aula",
+  message: compose("Oi, Priscilla! Vim pelo seu Instagram e quero marcar uma aula.", ["Já danço forró?", "Individual, em dupla ou em grupo?", DATES]),
 };
 
 export function contactTracking({ item }: CatalogContact): TrackingEvent[] {

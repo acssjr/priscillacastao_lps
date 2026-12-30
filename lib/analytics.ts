@@ -23,13 +23,13 @@ export type Offer = OfferKey | CatalogItemId | "ajuda-para-escolher" | "a-defini
 export type TrackingEvent =
   | {
       name: "whatsapp_click";
-      placement: "header" | "mobile_menu" | "hero" | "proof" | "format" | "format_alternative" | "sticky" | "closing" | "footer" | "catalog_item" | "catalog_help" | "bio_card";
+      placement: "header" | "mobile_menu" | "hero" | "proof" | "format" | "format_alternative" | "sticky" | "closing" | "footer" | "catalog_item" | "catalog_help" | "catalog_question" | "bio_card";
       offer: Offer;
       offer_price?: number;
     }
-  | { name: "view_item"; currency: "BRL"; items: AnalyticsItem[] }
-  | { name: "select_item"; item_list_id: "catalogo"; items: AnalyticsItem[] }
-  | { name: "bio_link_click"; link_id: "catalogo" | "portfolio" | "trajetoria" | "instagram" }
+  | { name: "view_item"; currency: "BRL"; items: [AnalyticsItem] }
+  | { name: "select_item"; item_list_id: "catalogo"; items: [AnalyticsItem] }
+  | { name: "bio_link_click"; link_id: "catalogo" | "comecar" | "ja_danca" | "roots" | "trajetoria" | "instagram" }
   | { name: "section_view"; section: string }
   | { name: "detail_open"; detail: string }
   | { name: "proof_open"; source: "instagram" }
@@ -57,12 +57,19 @@ export function parsePrice(amount: string): number | undefined {
   return match ? Number(`${match[1].replaceAll(".", "")}.${match[2] ?? "00"}`) : undefined;
 }
 
+/** "R$ 120,00" reads as "R$ 120"; the space never breaks. Anything unusual typed in the panel is shown as it is. */
+export function shortPrice(amount: string): string {
+  return parsePrice(amount) === undefined ? amount : amount.trim().replace(/^R\$\s*/, "R$\u00a0").replace(/,00$/, "");
+}
+
 export function trackEvent(event: TrackingEvent): void {
   if (typeof window === "undefined" || readConsent() !== "accepted") return;
   try {
     window.dataLayer ??= [];
     const { name, ...payload } = event;
-    const params = { ...PAGE_CONTEXT[window.location.pathname], ...payload };
+    // Funnels break down by one event parameter, so item events carry the same `offer` as the WhatsApp click.
+    const offer = "items" in payload ? { offer: payload.items[0].item_id } : {};
+    const params = { ...PAGE_CONTEXT[window.location.pathname], ...offer, ...payload };
     window.dataLayer.push({ event: name, ...params });
     window.gtag?.("event", name, params);
   } catch {

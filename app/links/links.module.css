@@ -1,0 +1,46 @@
+/* The usual portrait on top, and the paths on a sheet of the same family as the catalog. */
+.bio { display: grid; grid-template: auto 1fr / minmax(0, 1fr); min-height: 100svh; background: var(--wall); color: var(--paper); }
+.portrait { position: relative; height: min(96vw, 54svh); min-height: 320px; overflow: hidden; background: var(--night); }
+.portrait picture { height: 100%; }
+.portrait picture img { object-position: 62% 12%; }
+.portrait::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(43 23 14 / 82%) 78%); }
+.portrait h1 { position: absolute; z-index: 2; right: var(--edge); bottom: 52px; left: var(--edge); }
+.portrait h1 img { width: min(74vw, 300px); height: auto; }
+
+.paths { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 12px; margin-top: -32px; padding-block: 24px 28px; border-radius: 32px 32px 0 0; background: var(--cream); color: var(--coffee); }
+.catalog { position: relative; display: grid; grid-template-columns: 1fr 92px; align-items: center; gap: 4px 12px; min-height: 148px; overflow: hidden; padding: 20px 20px 20px 24px; border-radius: 28px; background: var(--clay); color: var(--paper); text-decoration: none; transition: background .2s; }
+.catalog:hover { background: #995232; }
+.catalog h2 { font-size: min(34px, 9.2vw); }
+.catalog p { margin-top: 8px; }
+.catalog img { justify-self: end; width: 92px; height: auto; }
+.paths > .catalog:focus-visible { text-decoration: none; }
+.catalog:focus-visible h2 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.paths > .book { width: 100%; min-height: 60px; padding-inline: 16px; background: var(--coffee); color: var(--paper); }
+.paths > .book:hover { background: var(--night); }
+
+.choices { margin-top: 16px; }
+.choices h2 { font-size: 26px; letter-spacing: -.035em; }
+.choices ul { margin-top: 8px; }
+.choices li + li { border-top: 1px solid rgb(69 41 28 / 20%); }
+.choices li > a { display: grid; grid-template-columns: 1fr 20px; align-items: center; min-height: 60px; font-weight: 500; font-size: 20px; text-decoration: none; }
+.choices li > a:hover span { text-decoration: underline; text-underline-offset: 5px; }
+.choices svg { width: 20px; }
+.footer { margin-top: auto; padding-top: 20px; color: var(--muted); font-size: 16px; }
+.footer a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+
+@media (max-width: 360px) { .catalog { grid-template-columns: 1fr 72px; padding-left: 20px; } .catalog img { width: 72px; } }
+@media (min-width: 900px) {
+  .bio { grid-template: 1fr / .92fr 1fr; height: max(100svh, 720px); }
+  .portrait { height: auto; min-height: 0; }
+  .portrait h1 { bottom: 48px; }
+  .portrait h1 img { width: min(34vw, 460px); }
+  .paths { justify-content: center; gap: 16px; margin: 0 0 0 -48px; padding: clamp(28px, 5svh, 64px) clamp(40px, 5vw, 96px) 28px; border-radius: 48px 0 0 48px; }
+  .catalog { grid-template-columns: 1fr clamp(110px, 9vw, 150px); min-height: 0; padding: 28px 32px; border-radius: 36px; }
+  .catalog h2 { font-size: clamp(44px, 4vw, 68px); }
+  .catalog img { width: auto; height: min(24svh, 230px); }
+  .paths > .book { align-self: flex-start; width: auto; padding-inline: 28px; }
+  .choices { margin-top: clamp(12px, 3svh, 32px); }
+  .choices h2 { font-size: 32px; }
+  .choices li > a { min-height: min(64px, 8svh); font-size: 23px; }
+  .footer { margin-top: 0; padding-top: 8px; }
+}

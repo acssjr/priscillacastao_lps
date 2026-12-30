@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
 import { DEFAULT_CATALOG_PRICES } from "@/lib/booking-settings";
-import { buildCatalogContact, catalogHelp, catalogItemIds, contactTracking } from "./catalog-contact";
+import { bioContact, buildCatalogContact, catalogHelp, catalogQuestion, catalogItemIds, contactTracking } from "./catalog-contact";
 
 const contacts = catalogItemIds.map((id) => buildCatalogContact(id, DEFAULT_CATALOG_PRICES));
 
 it("gives every option its own button and its own message", () => {
-  const all = [...contacts, catalogHelp];
+  const all = [...contacts, catalogHelp, catalogQuestion, bioContact];
   expect(new Set(all.map(({ label }) => label)).size).toBe(all.length);
   expect(new Set(all.map(({ message }) => message)).size).toBe(all.length);
 });

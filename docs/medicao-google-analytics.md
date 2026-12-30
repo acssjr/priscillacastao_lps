@@ -14,8 +14,8 @@ Propriedade GA4 `G-89NF5VV9NW`. Só mede em produção, nas páginas públicas e
 |---|---|---|
 | `page_view` | automático | os do GA4 |
 | `whatsapp_click` (**evento principal**) | toque em um botão de WhatsApp das landings, do catálogo ou da bio | `placement`, `offer`, `offer_price` |
-| `view_item` | cartão de aula ou curso fica 1 s no meio da tela | `items`, `currency` |
-| `select_item` | toque no botão daquele cartão | `items`, `item_list_id` |
+| `view_item` | cartão de aula ou curso fica 1 s no meio da tela | `items`, `currency`, `offer` (um evento por opção do cartão) |
+| `select_item` | toque no botão daquele cartão | `items`, `item_list_id`, `offer` |
 | `bio_link_click` | toque em um link de `/links` | `link_id` |
 | `section_view` | seção com `id` fica 1 s no meio da tela | `section` |
 | `detail_open` | abre "Saiba como funciona" ou "dança híbrida" | `detail` |

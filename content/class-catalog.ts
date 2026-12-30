@@ -4,12 +4,6 @@ import {
 } from "@/lib/booking-settings";
 
 /** Based on catalogue v15, with subsequent user-approved web pricing updates and runtime DB overrides. */
-export const lessonMethod = [
-  { title: "Avaliação inicial da sua dança", points: ["Você começa dançando com Priscilla.", "Ela observa seu repertório, a execução dos movimentos e suas dificuldades.", "Essa leitura orienta o que vocês vão trabalhar na aula."] },
-  { title: "Ajustes e prática orientada", points: ["Refine os movimentos que você já conhece, com correções durante a prática.", "Experimente novos passos de acordo com seu nível e o estilo escolhido.", "Trabalhe a execução e a comunicação com o par."] },
-  { title: "Evolução também fora da aula", points: ["Retome os pontos trabalhados para entender o que precisa de atenção.", "Priscilla deixa exercícios para você treinar depois da aula.", "Use esse treino para consolidar os ajustes e dar continuidade à sua evolução."] },
-];
-
 export type CatalogPriceItem = {
   label: string;
   amount: string;

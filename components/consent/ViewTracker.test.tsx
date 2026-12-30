@@ -39,6 +39,14 @@ it("counts what stays on screen, not what is scrolled past", () => {
   expect(window.dataLayer).toEqual([expect.objectContaining({ event: "section_view", section: "formatos" })]);
 });
 
+it("reports each option of a card separately, with the offer used in the funnel", () => {
+  const items = [{ item_id: "aula-individual-1" }, { item_id: "aula-individual-4" }];
+  render(<main><div data-track-items={JSON.stringify(items)} data-testid="c" /><ViewTracker pathname="/catalogo" /></main>);
+  report(screen.getByTestId("c"), true);
+  act(() => { vi.advanceTimersByTime(1000); });
+  expect(window.dataLayer).toEqual(items.map((item) => expect.objectContaining({ event: "view_item", offer: item.item_id, items: [item] })));
+});
+
 it("reports a catalog detail only when it opens", () => {
   render(<main><details data-track-detail="aula-dupla" data-testid="d" /><ViewTracker pathname="/catalogo" /></main>);
   const details = screen.getByTestId<HTMLDetailsElement>("d");

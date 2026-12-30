@@ -17,7 +17,7 @@ export function ViewTracker({ pathname }: { pathname: string }) {
         timers.set(target, setTimeout(() => {
           observer.unobserve(target);
           const { trackItems } = (target as HTMLElement).dataset;
-          if (trackItems) trackEvent({ name: "view_item", currency: "BRL", items: JSON.parse(trackItems) as AnalyticsItem[] });
+          if (trackItems) (JSON.parse(trackItems) as AnalyticsItem[]).forEach((item) => trackEvent({ name: "view_item", currency: "BRL", items: [item] }));
           else trackEvent({ name: "section_view", section: target.id });
         }, DWELL_MS));
       }
