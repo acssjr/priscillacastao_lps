@@ -1,8 +1,7 @@
 "use client";
 
 import type { AnchorHTMLAttributes, ReactNode } from "react";
-import type { OfferKey } from "@/content/landing-pages/schema";
-import { trackEvent, type TrackingEvent } from "@/lib/analytics";
+import { trackEvent, type Offer, type TrackingEvent } from "@/lib/analytics";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./WhatsAppLink.module.css";
 
@@ -12,14 +11,13 @@ type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "onClick"> &
   phone: string;
   message: string;
   placement: Placement;
-  offer: OfferKey;
+  offer: Offer;
   glow?: boolean;
   children: ReactNode;
 };
 
 export function WhatsAppLink({ phone, message, placement, offer, glow = false, className, children, ...props }: Props) {
   const handleClick = () => {
-    if (placement === "format" || placement === "format_alternative") trackEvent({ name: "format_select", offer });
     trackEvent({ name: "whatsapp_click", placement, offer });
   };
 

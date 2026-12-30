@@ -18,7 +18,7 @@ export default async function PrivacyPage() {
       <h1>Política de privacidade</h1>
       <p>Esta página apresenta as aulas de forró de Priscilla Castão. O agendamento online pede nome e WhatsApp para marcar a aula.</p>
       <h2>Medição de visitas</h2>
-      <p>Se você aceitar, o Google Analytics registra, com cookies, as páginas visitadas e os cliques em botões e links, além de dados do aparelho e a localização aproximada. Nome, telefone do visitante e o conteúdo da conversa não são enviados. Sem o seu aceite, a medição fica desligada.</p>
+      <p>Se você aceitar, o Google Analytics registra, com cookies, as páginas visitadas, as partes que apareceram na tela e os cliques em botões, links e perguntas, além de dados do aparelho e a localização aproximada. Nome, telefone do visitante e o conteúdo da conversa não são enviados. Sem o seu aceite, a medição fica desligada.</p>
       <ConsentChoice />
       <h2>WhatsApp e Instagram</h2>
       <p>Os links para WhatsApp e Instagram levam a serviços externos, sujeitos às políticas dessas plataformas. A mensagem sugerida no WhatsApp pode ser editada antes do envio.</p>

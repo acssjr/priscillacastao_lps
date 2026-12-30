@@ -6,6 +6,9 @@ import { Flip } from "gsap/Flip";
 import { useGSAP } from "@gsap/react";
 import Image from "next/image";
 import { FeedbackLink } from "@/components/navigation/FeedbackLink";
+import { COURSE_IDS, buildCatalogContact, contactTracking } from "@/content/catalog-contact";
+import { trackEvent } from "@/lib/analytics";
+import { DEFAULT_CATALOG_PRICES, type CatalogPricingSettings } from "@/lib/booking-settings";
 import { freeCourses as defaultFreeCourses, type FreeCourse } from "@/content/class-catalog";
 import { DEFAULT_WHATSAPP_PHONE, buildWhatsAppUrl } from "@/lib/whatsapp";
 import beam from "@/components/ui/WhatsAppLink.module.css";
@@ -19,10 +22,12 @@ export function CourseCarousel({
   headingLevel = "h3",
   phone = DEFAULT_WHATSAPP_PHONE,
   courses = defaultFreeCourses,
+  prices = DEFAULT_CATALOG_PRICES,
 }: {
   headingLevel?: "h2" | "h3";
   phone?: string;
   courses?: FreeCourse[];
+  prices?: CatalogPricingSettings;
 }) {
   const [active, setActive] = useState(0);
   const [keyboard, setKeyboard] = useState(false);
@@ -51,6 +56,7 @@ export function CourseCarousel({
     if(busy.current)return;
     const next=(index+courses.length)%courses.length;
     if(next===active)return;
+    trackEvent({name:"view_item",currency:"BRL",items:[buildCatalogContact(COURSE_IDS[next],prices).item]});
     if(immediate || window.matchMedia("(prefers-reduced-motion: reduce)").matches){setActive(next);return;}
     busy.current=true;
     const cards=Array.from(root.current!.querySelectorAll("article"));
@@ -102,12 +108,13 @@ export function CourseCarousel({
       {courses.map((course,index) => {
         const offset = index-active;
         const position = offset === 2 ? -1 : offset === -2 ? 1 : offset;
-        return <article key={course.title} className={styles.card} data-course={artwork[index]} data-active={index===active} data-position={position} aria-hidden={index!==active} inert={index!==active}>
+        const contact = buildCatalogContact(COURSE_IDS[index],prices);
+        return <article key={course.title} data-track-items={index===0 ? JSON.stringify([contact.item]) : undefined} className={styles.card} data-course={artwork[index]} data-active={index===active} data-position={position} aria-hidden={index!==active} inert={index!==active}>
           <span className={styles.reflection} aria-hidden="true" />
           <span className={styles.borderBeam} aria-hidden="true"><span className={beam.rim} /></span>
           <div className={styles.art}><Image src={`/images/catalogo-curso-${artwork[index]}.webp`} alt="" fill unoptimized /></div>
           <div className={styles.copy}><span className={styles.eyebrow}>{labels[index]}</span><Heading data-title={course.title} aria-label={course.title}>{course.title}</Heading><p>{course.text}</p><strong>{course.amount}</strong>
-            <FeedbackLink href={buildWhatsAppUrl(phone,`Oi, Priscilla! Quero adquirir o curso de ${course.title.toLowerCase()}. Podemos conversar?`)} target="_blank" rel="noopener noreferrer" feedback="Abrindo o WhatsApp…" className={styles.action}>Quero adquirir esse curso <span aria-hidden="true">↗</span></FeedbackLink>
+            <FeedbackLink href={buildWhatsAppUrl(phone,contact.message)} tracking={contactTracking(contact)} target="_blank" rel="noopener noreferrer" feedback="Abrindo o WhatsApp…" className={styles.action}>{contact.label} <span aria-hidden="true">↗</span></FeedbackLink>
           </div>
         </article>;
       })}

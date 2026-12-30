@@ -1,0 +1,41 @@
+"use client";
+
+import { useEffect } from "react";
+import { trackEvent, type AnalyticsItem } from "@/lib/analytics";
+
+const DWELL_MS = 1000;
+
+/** Reports each section and catalog item once per page, after a second on screen, plus every catalog detail opened. */
+export function ViewTracker({ pathname }: { pathname: string }) {
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const timers = new Map<Element, ReturnType<typeof setTimeout>>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        clearTimeout(timers.get(target));
+        if (!isIntersecting) continue;
+        timers.set(target, setTimeout(() => {
+          observer.unobserve(target);
+          const { trackItems } = (target as HTMLElement).dataset;
+          if (trackItems) trackEvent({ name: "view_item", currency: "BRL", items: JSON.parse(trackItems) as AnalyticsItem[] });
+          else trackEvent({ name: "section_view", section: target.id });
+        }, DWELL_MS));
+      }
+      // The middle band of the screen: works for sections taller than the phone.
+    }, { rootMargin: "-40% 0px -40% 0px" });
+
+    document.querySelectorAll("main section[id], main [data-track-items]").forEach((node) => observer.observe(node));
+    // `toggle` does not bubble, so it is caught on the way down.
+    const onToggle = ({ target }: Event) => {
+      if (target instanceof HTMLDetailsElement && target.open && target.dataset.trackDetail) trackEvent({ name: "detail_open", detail: target.dataset.trackDetail });
+    };
+    document.addEventListener("toggle", onToggle, true);
+    return () => {
+      document.removeEventListener("toggle", onToggle, true);
+      observer.disconnect();
+      timers.forEach(clearTimeout);
+    };
+  }, [pathname]);
+
+  return null;
+}

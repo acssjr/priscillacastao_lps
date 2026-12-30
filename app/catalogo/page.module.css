@@ -101,7 +101,7 @@
 .beamFrame>span { padding:2.5px; }
 .beamFrame>span::before { background:conic-gradient(from 215deg,transparent 0deg 260deg,#b87b4d 285deg,#fffaf3 310deg,#e7ad72 325deg,transparent 345deg); animation-duration:4s; animation-play-state:paused; animation-iteration-count:infinite; }
 .beamAction[data-beam-visible] .beamFrame>span::before { animation-play-state:running; }
-.investment .action { width:fit-content; max-width:100%; margin-top:1.25rem; }
+.contacts { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.25rem; }
 .investment .saving { margin:.75rem 0 0; font-size:.8125rem; font-weight:400; letter-spacing:0; color:var(--cream); line-height:1.5; }
 .investment a:focus-visible,.combo a:focus-visible { outline-color:var(--paper); }
 .courses { padding-block:2.5rem; }

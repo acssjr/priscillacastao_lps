@@ -61,10 +61,10 @@ test("catalogue keeps a large watermark and wraps copy in its protected reading 
   }
 });
 
-test("all five catalogue contact buttons have an active viewport-aware border beam", async ({ page }) => {
+test("all six catalogue contact buttons have an active viewport-aware border beam", async ({ page }) => {
   await page.goto("/catalogo");
   const buttons = page.locator("[data-catalog-beam]");
-  await expect(buttons).toHaveCount(5);
+  await expect(buttons).toHaveCount(6);
   for (const button of await buttons.all()) {
     await button.scrollIntoViewIfNeeded();
     await expect(button).toHaveAttribute("data-beam-visible", "");
@@ -79,7 +79,7 @@ test("terracotta price cards retain readable values and a reduced-motion-safe be
   await expect(card).toHaveAttribute("data-revealed", "true");
   await expect(card).toHaveCSS("backdrop-filter", "blur(20px) saturate(1.2)");
   await expect(card).toContainText("R$ 439,90");
-  const cta = page.getByRole("link", { name: "Quero marcar minha aula", exact: true });
+  const cta = page.getByRole("link", { name: "Quero marcar 1 aula", exact: true });
   await expect(cta).toHaveCSS("border-radius", "999px");
   await expect(cta).toHaveAttribute("data-beam-visible", "");
   const fill = cta.locator('span[class*="actionFill"]');

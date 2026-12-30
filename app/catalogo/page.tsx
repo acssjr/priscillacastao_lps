@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import localFont from "next/font/local";
 import { FeedbackLink } from "@/components/navigation/FeedbackLink";
-import { buildCatalogContent } from "@/content/class-catalog";
+import { buildCatalogContent, type LessonFormat } from "@/content/class-catalog";
+import { buildCatalogContact, catalogHelp, contactTracking } from "@/content/catalog-contact";
+import type { CatalogItemId, TrackingEvent } from "@/lib/analytics";
 import { resolvePublicContact } from "@/lib/cms/public";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./page.module.css";
@@ -28,11 +30,17 @@ function Arrow() {
   return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
 }
 
-function Contact({ phone, option, children, message }: { phone: string; option: string; children: React.ReactNode; message?: string }) {
-  return <FeedbackLink href={buildWhatsAppUrl(phone, message ?? `Oi, Priscilla! Vi seu catálogo e tenho interesse em ${option}. Podemos conversar sobre como funciona, locais e horários?`)} target="_blank" rel="noopener noreferrer" feedback="Abrindo o WhatsApp…" data-catalog-beam className={`${styles.action} ${styles.beamAction}`}>
+const FORMAT_ITEMS: Record<LessonFormat["id"], CatalogItemId[]> = {
+  individual: ["aula-individual-1", "aula-individual-4"],
+  dupla: ["aula-dupla"],
+  grupo: ["aula-grupo"],
+};
+
+function Contact({ phone, label, message, tracking }: { phone: string; label: string; message: string; tracking: TrackingEvent[] }) {
+  return <FeedbackLink href={buildWhatsAppUrl(phone, message)} tracking={tracking} target="_blank" rel="noopener noreferrer" feedback="Abrindo o WhatsApp…" data-catalog-beam className={`${styles.action} ${styles.beamAction}`}>
     <span className={styles.actionFill} aria-hidden="true" />
     <span className={`${beam.glow} ${styles.beamFrame}`} aria-hidden="true"><span className={beam.rim} /></span>
-    <span className={styles.actionText}>{children}</span><Arrow />
+    <span className={styles.actionText}>{label}</span><Arrow />
   </FeedbackLink>;
 }
 
@@ -40,6 +48,8 @@ export default async function CatalogPage() {
   const contact = await resolvePublicContact();
   const { lessonFormats, freeCourses, comboPrice } = buildCatalogContent(contact.catalogPrices);
   const phone = contact.whatsappPhone;
+  const contactFor = (id: CatalogItemId) => buildCatalogContact(id, contact.catalogPrices);
+  const combo = contactFor("curso-combo-3");
 
   return <main id="conteudo" className={`${saans.className} ${styles.page}`}>
     <CatalogMotion />
@@ -79,24 +89,24 @@ export default async function CatalogPage() {
         <div className={styles.formatDescription}>
           <h3>{format.title}</h3><p className={styles.formatLede}>{format.description}</p>
           <p>{format.sections[0].text}</p>
-          <details className={styles.details}><summary>Saiba como funciona <span aria-hidden="true">+</span></summary><div>{format.sections.slice(1).map(section => <div key={section.title}><h4>{section.title}</h4><p>{section.text}</p></div>)}</div></details>
+          <details className={styles.details} data-track-detail={`aula-${format.id}`}><summary>Saiba como funciona <span aria-hidden="true">+</span></summary><div>{format.sections.slice(1).map(section => <div key={section.title}><h4>{section.title}</h4><p>{section.text}</p></div>)}</div></details>
         </div>
-        <div className={styles.investment} data-catalog-reveal><span className={styles.lessonArtwork} aria-hidden="true"><Image src={format.id === "individual" ? "/images/catalogo-curso-mulheres.webp" : `/images/catalogo-aula-${format.id}.webp`} alt="" fill unoptimized sizes="(min-width:800px) 300px, 65vw" /></span><span className={styles.priceMark} aria-hidden="true" /><dl>{format.prices.map(price => <div key={price.label}><dt>{price.label}</dt><dd>{price.amount}</dd>{"saving" in price && price.saving && <dd className={styles.saving}>{price.saving}</dd>}</div>)}</dl><Contact phone={phone} option={format.title.toLowerCase()}>{format.id === "individual" ? "Quero marcar minha aula" : format.id === "dupla" ? "Quero uma aula em dupla" : "Quero uma aula em grupo"}</Contact></div>
+        <div className={styles.investment} data-catalog-reveal data-track-items={JSON.stringify(FORMAT_ITEMS[format.id].map(id => contactFor(id).item))}><span className={styles.lessonArtwork} aria-hidden="true"><Image src={format.id === "individual" ? "/images/catalogo-curso-mulheres.webp" : `/images/catalogo-aula-${format.id}.webp`} alt="" fill unoptimized sizes="(min-width:800px) 300px, 65vw" /></span><span className={styles.priceMark} aria-hidden="true" /><dl>{format.prices.map(price => <div key={price.label}><dt>{price.label}</dt><dd>{price.amount}</dd>{"saving" in price && price.saving && <dd className={styles.saving}>{price.saving}</dd>}</div>)}</dl><div className={styles.contacts}>{FORMAT_ITEMS[format.id].map(id => { const option = contactFor(id); return <Contact key={id} phone={phone} label={option.label} message={option.message} tracking={contactTracking(option)} />; })}</div></div>
       </article>)}
     </section>
 
     <div className={styles.coursesBand}>
     <section id="cursos" className={styles.courses} aria-labelledby="courses-title">
       <div className={styles.sectionHead} data-catalog-reveal><h2 id="courses-title">Cursos livres</h2><p>Três caminhos para explorar seu movimento.<br />Cada curso tem duração de <strong>1h</strong>.</p></div>
-      <CourseCarousel phone={phone} courses={freeCourses} />
-      <div className={styles.combo} data-catalog-reveal><span className={styles.lessonArtwork} aria-hidden="true"><Image src="/images/catalogo-curso-combo.webp" alt="" fill unoptimized /></span><div><h3>Combo dos 3 cursos</h3><p>Corpo, escuta e criatividade: os três conteúdos para aprofundar sua dança de forma contínua.</p></div><div className={styles.comboPrice}><span>Valor promocional</span><strong>{comboPrice.amount}</strong><span>{comboPrice.saving}</span></div><Contact phone={phone} option="combo dos 3 cursos">Quero fazer os três cursos</Contact></div>
+      <CourseCarousel phone={phone} courses={freeCourses} prices={contact.catalogPrices} />
+      <div className={styles.combo} data-catalog-reveal data-track-items={JSON.stringify([combo.item])}><span className={styles.lessonArtwork} aria-hidden="true"><Image src="/images/catalogo-curso-combo.webp" alt="" fill unoptimized /></span><div><h3>Combo dos 3 cursos</h3><p>Corpo, escuta e criatividade: os três conteúdos para aprofundar sua dança de forma contínua.</p></div><div className={styles.comboPrice}><span>Valor promocional</span><strong>{comboPrice.amount}</strong><span>{comboPrice.saving}</span></div><Contact phone={phone} label={combo.label} message={combo.message} tracking={contactTracking(combo)} /></div>
     </section>
     </div>
 
     <div className={styles.footerBand}>
-    <section className={styles.footer} aria-labelledby="contact-title">
+    <section id="ajuda" className={styles.footer} aria-labelledby="contact-title">
       <div><h2 id="contact-title">Qual caminho combina mais com o seu momento atual na dança?</h2><p>Posso te ajudar a decidir.</p></div>
-      <div><p>Conte o que você quer aprender e se já dança. Priscilla te ajuda a escolher entre uma aula e um curso, de acordo com o que você busca.</p><Contact phone={phone} option="ajuda para escolher" message="Oi, Priscilla! Vi seu catálogo e quero ajuda para escolher uma aula ou um curso. Podemos conversar sobre o que faz sentido para mim?">Quero ajuda para escolher</Contact></div>
+      <div><p>Conte o que você quer aprender e se já dança. Priscilla te ajuda a escolher entre uma aula e um curso, de acordo com o que você busca.</p><Contact phone={phone} label={catalogHelp.label} message={catalogHelp.message} tracking={[{ name: "whatsapp_click", placement: "catalog_help", offer: "ajuda-para-escolher" }]} /></div>
     </section>
     </div>
     <footer className={styles.siteFooter} role="contentinfo" aria-label="Rodapé do catálogo">

@@ -14,7 +14,7 @@ export function SiteHeader({ campaign }: { campaign: LandingCampaign }) {
         <nav className={styles.desktopNav} aria-label="Navegação principal">
           {campaign.navigation.map((item, index) => <a href={item.target} key={item.target}><CmsText field={`navigation.${index}.label`} value={item.label} /></a>)}
         </nav>
-        <WhatsAppLink glow className={styles.headerCta} phone={campaign.whatsapp.phone} message={campaign.whatsapp.messages.general} placement="header" offer="individual">
+        <WhatsAppLink glow className={styles.headerCta} phone={campaign.whatsapp.phone} message={campaign.whatsapp.messages.general} placement="header" offer="a-definir">
           <CmsText field="ui.headerCta" value={campaign.ui.headerCta} />
         </WhatsAppLink>
         <MobileMenu campaign={campaign} />

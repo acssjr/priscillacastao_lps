@@ -53,7 +53,7 @@ export function Hero({ campaign }: { campaign: LandingCampaign }) {
               phone={whatsapp.phone}
               message={whatsapp.messages.general}
               placement="hero"
-              offer="individual"
+              offer="a-definir"
             >
               <span className={styles.primaryCtaLabel}><CmsText field="hero.cta" value={hero.cta} /></span>
             </WhatsAppLink>

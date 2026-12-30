@@ -36,7 +36,7 @@ test("selected course stays centered and compact while all three purchase links 
     await expect(carousel).toHaveAttribute("data-phase","idle");
     await expect(carousel.locator('article[data-active="true"]').getByRole("heading")).toHaveText(title);
     const card = carousel.locator('article[data-active="true"]');
-    const action = card.getByRole("link",{name:"Quero adquirir esse curso"});
+    const action = card.getByRole("link");
     await expect(action).toBeVisible();
     expect(new URL((await action.getAttribute("href"))!).searchParams.get("text")).toContain(title.toLowerCase());
     await expect.poll(async () => {

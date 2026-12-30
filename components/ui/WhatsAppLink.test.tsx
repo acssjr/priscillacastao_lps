@@ -20,7 +20,7 @@ it("keeps a real WhatsApp href without requiring analytics", () => {
   );
 });
 
-it("emits format selection before the WhatsApp click", async () => {
+it("emits one WhatsApp click with the page and the audience it came from", async () => {
   writeConsent("accepted");
   render(
     <main data-campaign="forro-do-zero">
@@ -34,7 +34,6 @@ it("emits format selection before the WhatsApp click", async () => {
   await userEvent.click(link);
 
   expect(window.dataLayer).toEqual([
-    { event: "format_select", campaign: "forro-do-zero", offer: "dupla" },
-    { event: "whatsapp_click", campaign: "forro-do-zero", placement: "format", offer: "dupla" },
+    { event: "whatsapp_click", page_type: "landing", audience: "iniciante", placement: "format", offer: "dupla" },
   ]);
 });

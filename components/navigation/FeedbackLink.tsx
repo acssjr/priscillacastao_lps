@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { trackEvent, type TrackingEvent } from "@/lib/analytics";
 import styles from "./FeedbackLink.module.css";
 
-type Props = ComponentProps<typeof Link> & { feedback: string };
+type Props = ComponentProps<typeof Link> & { feedback: string; tracking?: TrackingEvent[] };
 
 /** Keeps the actual link and native modified-click behavior available without JS. */
-export function FeedbackLink({ feedback, children, onClick, className, ...props }: Props) {
+export function FeedbackLink({ feedback, tracking, children, onClick, className, ...props }: Props) {
   const [pending, setPending] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
@@ -24,6 +25,8 @@ export function FeedbackLink({ feedback, children, onClick, className, ...props 
 
   return <>
     <Link {...props} prefetch={props.prefetch ?? false} className={`${className ?? ""} ${styles.link}`} aria-busy={pending || undefined} data-pending={pending || undefined} onClick={event => {
+      // CatalogTransition cancels the native click to animate the page change, so measure before checking it.
+      tracking?.forEach(trackEvent);
       onClick?.(event);
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       setPending(true);

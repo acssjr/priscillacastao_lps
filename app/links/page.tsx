@@ -5,6 +5,7 @@ import { buildProfileLinks } from "@/content/profile-links";
 import { resolvePublicContact } from "@/lib/cms/public";
 import styles from "./page.module.css";
 import { Entrance } from "./Entrance";
+import type { TrackingEvent } from "@/lib/analytics";
 import { FeedbackLink } from "@/components/navigation/FeedbackLink";
 import beam from "@/components/ui/WhatsAppLink.module.css";
 
@@ -44,11 +45,12 @@ export default async function LinksPage() {
     inquiryMessage: contact.inquiryMessage,
   });
 
-  const cards = [
-    { title: "Aulas e Cursos", action: "Já sabe o que procura? Agende a sua aula comigo", href: links.whatsapp, kind: "aulas", external: true },
-    { title: "Meu portfólio", action: "Conheça mais da minha dança", href: links.portfolio || "/#aulas", kind: "portfolio", external: false },
-    { title: "Minha trajetória", action: "Conheça minha história", href: links.release || "/#sobre", kind: "trajectory", external: false },
-    { title: "A dança continua", action: "Volte ao Instagram", href: links.instagram, kind: "instagram", external: true },
+  const bio = (link_id: Extract<TrackingEvent, { name: "bio_link_click" }>["link_id"]): TrackingEvent[] => [{ name: "bio_link_click", link_id }];
+  const cards: Array<{ title: string; action: string; href: string; kind: string; external: boolean; tracking: TrackingEvent[] }> = [
+    { title: "Aulas e Cursos", action: "Já sabe o que procura? Agende a sua aula comigo", href: links.whatsapp, kind: "aulas", external: true, tracking: [{ name: "whatsapp_click", placement: "bio_card", offer: "a-definir" }] },
+    { title: "Meu portfólio", action: "Conheça mais da minha dança", href: links.portfolio || "/#aulas", kind: "portfolio", external: false, tracking: bio("portfolio") },
+    { title: "Minha trajetória", action: "Conheça minha história", href: links.release || "/#sobre", kind: "trajectory", external: false, tracking: bio("trajetoria") },
+    { title: "A dança continua", action: "Volte ao Instagram", href: links.instagram, kind: "instagram", external: true, tracking: bio("instagram") },
   ];
 
   return <main id="conteudo" className={`${saans.className} ${styles.page}`}>
@@ -66,7 +68,7 @@ export default async function LinksPage() {
           <div className={styles.photoVeil} />
           <div className={styles.signature}>
             <h1><span className={styles.srOnly}>Priscilla Castão</span><span className={styles.logo} aria-hidden="true" /></h1>
-            <FeedbackLink href={links.catalog} feedback="Abrindo o catálogo de aulas…" prefetch className={styles.heroAction}><HoverBeam />Conheça as aulas <Arrow /></FeedbackLink>
+            <FeedbackLink href={links.catalog} tracking={bio("catalogo")} feedback="Abrindo o catálogo de aulas…" prefetch className={styles.heroAction}><HoverBeam />Conheça as aulas <Arrow /></FeedbackLink>
           </div>
           <p className={styles.linksHint}>Veja todos os meus links</p>
         </section>
@@ -74,7 +76,7 @@ export default async function LinksPage() {
         <span className={styles.notchButton} aria-hidden="true"><Arrow down /></span>
 
         <nav id="links-rapidos" tabIndex={-1} className={styles.cardStack} aria-label="Links da Priscilla">
-          {cards.map(card => <FeedbackLink key={card.kind} href={card.href} feedback={card.kind === "aulas" ? "Abrindo o WhatsApp…" : card.kind === "instagram" ? "Abrindo o Instagram…" : "Abrindo a página…"} target={card.external ? "_blank" : undefined} rel={card.external ? "noopener noreferrer" : undefined} className={`${styles.card} ${styles[card.kind]}`}>
+          {cards.map(card => <FeedbackLink key={card.kind} href={card.href} tracking={card.tracking} feedback={card.kind === "aulas" ? "Abrindo o WhatsApp…" : card.kind === "instagram" ? "Abrindo o Instagram…" : "Abrindo a página…"} target={card.external ? "_blank" : undefined} rel={card.external ? "noopener noreferrer" : undefined} className={`${styles.card} ${styles[card.kind]}`}>
             <HoverBeam />
             <span className={styles.cardWatermark} aria-hidden="true" />
             <div className={styles.cardVeil} />

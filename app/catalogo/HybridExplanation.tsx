@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
+import { trackEvent } from "@/lib/analytics";
 import styles from "./page.module.css";
 
 /** Modal explanation: focus, dismissal and document scroll locking share one primitive. */
 export function HybridExplanation({ fontClassName }: { fontClassName: string }) {
   const [keyboard, setKeyboard] = useState(false);
   return <Dialog.Root modal>
-    <Dialog.Trigger className={styles.hybridLink} onClick={event => setKeyboard(event.detail === 0)}>
+    <Dialog.Trigger className={styles.hybridLink} onClick={event => { setKeyboard(event.detail === 0); trackEvent({ name: "detail_open", detail: "danca-hibrida" }); }}>
       dança híbrida<sup>*</sup>
     </Dialog.Trigger>
     <Dialog.Portal>
