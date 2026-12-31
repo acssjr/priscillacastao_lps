@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PrivacyPage() {
-  const { whatsappPhone } = await getBookingSettings();
+  const { whatsappPhone } = await getBookingSettings({ readyMade: true });
   return (
     <main className={styles.page}>
       <Link href="/">Voltar para a página de aulas</Link>

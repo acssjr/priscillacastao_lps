@@ -40,7 +40,7 @@ const paths: Array<{ id: BioLink; href: string; label: string }> = [
 ];
 
 export default async function LinksPage() {
-  const contact = await getBookingSettings();
+  const contact = await getBookingSettings({ readyMade: true });
   // A message written in the panel wins over the default one.
   const message = contact.inquiryMessage === DEFAULT_BOOKING_SETTINGS.inquiryMessage ? bioContact.message : contact.inquiryMessage;
 

@@ -57,7 +57,7 @@ test("every control reached with Tab is visible and shows focus without an outer
 });
 
 for (const path of pages) test(`${path} on the first visit: the cookie notice never covers the contact, and nothing jumps`, async ({ browser, baseURL }) => {
-  for (const [width, height] of [[320, 568], [360, 560], [360, 640], [360, 800], [390, 664], [390, 844], [667, 375], [844, 390], [768, 1024], [1280, 720]]) {
+  for (const [width, height] of [[320, 568], [360, 560], [360, 640], [360, 800], [390, 664], [390, 844], [540, 360], [667, 375], [844, 390], [915, 412], [932, 430], [768, 1024], [1280, 720]]) {
     const page = await browser.newPage({ baseURL, viewport: { width, height } });
     // Where the contact is at the first paint, before the notice opens.
     await page.addInitScript(() => {

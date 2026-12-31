@@ -41,7 +41,7 @@ function Contact({ phone, label, message, tracking }: { phone: string; label: st
 }
 
 export default async function CatalogPage() {
-  const { catalogPrices: prices, whatsappPhone: phone } = await getBookingSettings();
+  const { catalogPrices: prices, whatsappPhone: phone } = await getBookingSettings({ readyMade: true });
   const option = (id: CatalogItemId) => buildCatalogContact(id, prices);
   const items = (...ids: CatalogItemId[]) => JSON.stringify(ids.map((id) => option(id).item));
   const contact = (id: CatalogItemId) => {

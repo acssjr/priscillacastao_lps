@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { PageTransition } from "@/components/navigation/PageTransition";
 import { CatalogTransition } from "@/components/navigation/CatalogTransition";
 import { Analytics } from "@/components/consent/Analytics";
-import { SEARCH_CONSOLE_TOKEN } from "@/lib/google-analytics";
+import { SEARCH_CONSOLE_TOKENS } from "@/lib/google-analytics";
 import { DEFAULT_SITE_URL } from "@/lib/whatsapp";
 import { CONSENT_KEY } from "@/lib/consent";
 import "./globals.css";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: "Priscilla Castão | Aulas particulares de forró em Salvador",
   description: "Aulas particulares de forró com Priscilla Castão em Salvador.",
   applicationName: "Priscilla Castão",
-  verification: { google: SEARCH_CONSOLE_TOKEN },
+  verification: { google: SEARCH_CONSOLE_TOKENS },
   manifest: "/site.webmanifest",
   icons: {
     icon: [

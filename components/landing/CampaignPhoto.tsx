@@ -27,5 +27,5 @@ export function CampaignPhoto({ image, field, sizes = "100vw", priority = false,
     {wideSet && <source media="(min-width: 900px)" srcSet={wideSet} sizes="100vw" />}
     {/* eslint-disable-next-line jsx-a11y/alt-text -- getImageProps gives the optimised attributes, alt included */}
     <img {...props} data-cms-image={field} style={position ? { objectPosition: position } : undefined} />
-  </picture>{moving && <LoopVideo {...moving} />}</>;
+  </picture>{moving && <LoopVideo key={moving.src} {...moving} position={position} />}</>;
 }

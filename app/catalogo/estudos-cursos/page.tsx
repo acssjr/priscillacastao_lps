@@ -8,7 +8,7 @@ import { CourseStudies } from "./CourseStudies";
 export const revalidate = 3600;
 export const metadata: Metadata = { title:"Estudos de cursos livres | Priscilla Castão", robots:{index:false,follow:false} };
 export default async function CourseStudiesPage() {
-  const contact = await getBookingSettings();
+  const contact = await getBookingSettings({ readyMade: true });
   const { freeCourses } = buildCatalogContent(contact.catalogPrices);
   return <main id="conteudo" className={saans.className}><CourseStudies phone={contact.whatsappPhone} courses={freeCourses} /></main>;
 }

@@ -67,6 +67,10 @@ it("uses the hosting variable when the database fails", async () => {
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   const { getBookingSettings } = await import("@/lib/scheduling-service");
   expect((await getBookingSettings()).whatsappPhone).toBe("5500900000000");
+  // A page kept for an hour refuses the defaults, so the last good one stays; the build has none and accepts them.
+  await expect(getBookingSettings({ readyMade: true })).rejects.toThrow();
+  vi.stubEnv("NEXT_PHASE", "phase-production-build");
+  expect((await getBookingSettings({ readyMade: true })).whatsappPhone).toBe("5500900000000");
   expect(log).toHaveBeenCalled();
 });
 

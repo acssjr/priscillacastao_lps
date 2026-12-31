@@ -8,15 +8,16 @@ const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
 /**
  * Silent loop that behaves like a moving photo: downloads only when it is about to appear, plays only on screen, can be paused.
  * `active={false}` keeps it still while something else covers it. `group` shares one pause button (PauseButton) among several videos.
- * Without `poster`, it lies over a photo that is already there.
+ * Without `poster`, it lies over a photo that is already there and follows its `position`.
  * Files: `<src>-p` (phone) and `<src>-g` (desktop), each in AV1 and in H.264 for browsers without AV1.
  */
 type Group = { paused: boolean; setPaused: (paused: boolean) => void };
 
-export function LoopVideo({ src, poster, label = "", active = true, group }: { src: string; poster?: string; label?: string; active?: boolean; group?: Group }) {
+export function LoopVideo({ src, poster, label = "", active = true, group, position }: { src: string; poster?: string; label?: string; active?: boolean; group?: Group; position?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const own = useState(false);
   const [paused, setPaused] = group ? [group.paused, group.setPaused] : own;
+  const [broken, setBroken] = useState(false);
   const stopped = useRef(false);
   const visible = useRef(false);
 
@@ -38,7 +39,7 @@ export function LoopVideo({ src, poster, label = "", active = true, group }: { s
   // Some browsers announce AV1 and then fail to decode it: use the H.264 file.
   const fallBackToH264 = () => {
     const node = video.current;
-    if (!node?.src.endsWith("-av1.mp4")) return;
+    if (!node?.src.endsWith("-av1.mp4")) return setBroken(true);
     node.src = node.src.replace("-av1.mp4", ".mp4");
     sync();
   };
@@ -67,8 +68,8 @@ export function LoopVideo({ src, poster, label = "", active = true, group }: { s
   useEffect(() => { enabled.current = active; stopped.current = paused; sync(); });
 
   return <>
-    <video ref={video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} onError={fallBackToH264} />
-    {!group && <PauseButton paused={paused} setPaused={setPaused} label={label} />}
+    <video ref={video} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} onError={fallBackToH264} style={position ? { objectPosition: position } : undefined} />
+    {!group && !broken && <PauseButton paused={paused} setPaused={setPaused} label={label} />}
   </>;
 }
 

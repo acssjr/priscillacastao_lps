@@ -10,7 +10,7 @@ const shareImage = `${DEFAULT_BOOKING_SITE_URL}/brand/agendamento-preview-v3.jpg
 export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getBookingSettings()
+  const settings = await getBookingSettings({ readyMade: true })
   const description = `Escolha uma data e um horário para sua aula de forró com Priscilla em ${settings.city}.`
   const shortDescription = `Escolha seu horário para uma aula de forró em ${settings.city}.`
 
@@ -44,5 +44,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  return <Booking initial={await getBookingSettings()} />
+  return <Booking initial={await getBookingSettings({ readyMade: true })} />
 }

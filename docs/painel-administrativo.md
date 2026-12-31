@@ -17,7 +17,7 @@ Usuários permite criar editores ou administradores, trocar permissões, redefin
 Minha conta permite alterar a própria senha; isso invalida outras sessões. Não há recuperação por e-mail configurada: outro administrador pode redefinir a senha.
 
 ## WhatsApp, Instagram e preços
-O número do WhatsApp, o Instagram e os preços ficam em um lugar só: Agendamentos > Configurações (/admin/agendamentos). Ao salvar, as landings, /links, /catalogo, /agendar, a política de privacidade e as mensagens passam a usar o novo valor. O editor das landings mostra o contato em uso, mas não o altera. Versões antigas do histórico continuam abrindo e não trazem de volta um número antigo.
+O número do WhatsApp, o Instagram e os preços ficam em um lugar só: Agenda de aulas > Mensagens e página (/admin/agendamentos). Ao salvar, as landings, /links, /catalogo, /agendar, a política de privacidade e as mensagens passam a usar o novo valor. O editor das landings mostra o contato em uso, mas não o altera. Versões antigas do histórico continuam abrindo e não trazem de volta um número antigo.
 O PDF `public/materiais/catalogo-de-aulas-priscilla-castao.pdf` é um arquivo fixo e tem o número escrito nele. Se o número mudar, refaça o PDF.
 No código, todas as páginas leem o contato por `getBookingSettings()` em `lib/scheduling-service.ts`. Não escreva o número em outro arquivo: um teste procura por isso.
 
