@@ -1,3 +1,4 @@
+import { Credit } from "@/components/credit/Credit";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -158,6 +159,7 @@ export default async function CatalogPage() {
           <img src="/brand/logo-professora-horizontal.svg" width={1887} height={382} alt="Priscilla Castão, professora de forró" loading="lazy" />
           <nav aria-label="Outras páginas"><Link href="/links">Meus links</Link><Link href="/">Começar do zero</Link><Link href="/evolua-no-forro">Já danço forró</Link><Link href="/forro-roots">Forró roots</Link><Link href="/politica-de-privacidade">Privacidade</Link></nav>
           <p>Forró universitário, roots e dança híbrida em Salvador.</p>
+          <Credit linked />
         </footer>
       </section>
     </div>

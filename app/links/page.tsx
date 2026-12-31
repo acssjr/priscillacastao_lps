@@ -1,3 +1,4 @@
+import { Credit } from "@/components/credit/Credit";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import brand from "@/components/brand/brand.module.css";
@@ -62,7 +63,7 @@ export default async function LinksPage() {
         <h2>Por onde você quer começar?</h2>
         <ul>{paths.map((path) => <li key={path.id}><FeedbackLink href={path.href} tracking={opened(path.id)} feedback="Abrindo a página…"><span>{path.label}</span><ChevronRight /></FeedbackLink></li>)}</ul>
       </nav>
-      <footer className={styles.footer}><FeedbackLink href={contact.instagramUrl} tracking={opened("instagram")} feedback="Abrindo o Instagram…" target="_blank" rel="noopener noreferrer">Voltar ao Instagram</FeedbackLink></footer>
+      <footer className={styles.footer}><FeedbackLink href={contact.instagramUrl} tracking={opened("instagram")} feedback="Abrindo o Instagram…" target="_blank" rel="noopener noreferrer">Voltar ao Instagram</FeedbackLink><Credit linked /></footer>
     </div>
   </main>;
 }

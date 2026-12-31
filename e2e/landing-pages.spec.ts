@@ -137,3 +137,24 @@ test("the opening video and the dance floor can be paused, and stay still with r
     await page.close();
   }
 });
+
+test("every public page ends with one credit, linked only where the visitor may leave", async ({ page }) => {
+  const linked = ["/catalogo", "/catalogo/estudos-cursos", "/links", "/politica-de-privacidade", "/pagina-que-nao-existe"];
+  for (const path of [...pages, "/agendar", ...linked]) for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(path);
+    const credit = page.getByText("Site desenvolvido por Antônio Júnior");
+    await expect(credit, path).toHaveCount(1);
+    await expect(credit.getByRole("link"), path).toHaveCount(linked.includes(path) ? 1 : 0);
+    await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await expect(credit, path).toBeInViewport({ ratio: 1 });
+    // Nothing of the page's text comes after it, and nothing floats over it.
+    expect(await credit.evaluate((node) => {
+      const box = node.getBoundingClientRect(), range = document.createRange();
+      range.selectNodeContents(node);
+      const text = range.getBoundingClientRect(), hit = document.elementFromPoint(text.right - 4, text.top + text.height / 2);
+      const later = [...document.querySelectorAll("main :is(p, a, button, h2, li)")].filter((other) => !node.contains(other) && !other.closest("[data-shown]") && other.getClientRects().length && other.getBoundingClientRect().top >= box.bottom);
+      return { free: node.contains(hit), later: later.length, fits: document.documentElement.scrollWidth <= innerWidth };
+    }), `${path} at ${width}px`).toEqual({ free: true, later: 0, fits: true });
+  }
+});

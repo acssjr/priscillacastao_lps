@@ -9,3 +9,4 @@
 .heading h1 span { color:#995232; }
 .heading p { font-size:1rem; line-height:1.6; margin:0; }
 .page a:focus-visible { outline:3px solid #bb8462; outline-offset:4px; }
+.footer { padding:2.5rem 1rem 0; text-align:center; }

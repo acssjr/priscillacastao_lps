@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 'use client'
+import { Credit } from '@/components/credit/Credit'
 import Link from 'next/link'
 import { Entrance } from '@/app/links/Entrance'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
@@ -193,5 +194,5 @@ export default function Booking({ initial = DEFAULT_BOOKING_SETTINGS }: { initia
         </>
         )}
       </section>
-    </div><footer className={styles.footer} aria-label="Rodapé"><button type="button" className={`${styles.footerBrand} ${styles.brandButton}`} onClick={restart} disabled={navigationLocked} aria-label="Priscilla Castão — início do agendamento"><img src="/brand/priscilla-castao-logo.svg" alt="" /></button><nav aria-label="Links do rodapé"><a className={styles.instagramLink} href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram da Priscilla Castão"><img src="/brand/instagram.svg" alt="" /></a><Link href="/politica-de-privacidade">Política de privacidade</Link></nav></footer></div></main>
+    </div><footer className={styles.footer} aria-label="Rodapé"><button type="button" className={`${styles.footerBrand} ${styles.brandButton}`} onClick={restart} disabled={navigationLocked} aria-label="Priscilla Castão — início do agendamento"><img src="/brand/priscilla-castao-logo.svg" alt="" /></button><nav aria-label="Links do rodapé"><a className={styles.instagramLink} href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram da Priscilla Castão"><img src="/brand/instagram.svg" alt="" /></a><Link href="/politica-de-privacidade">Política de privacidade</Link></nav><Credit /></footer></div></main>
 }

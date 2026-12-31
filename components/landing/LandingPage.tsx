@@ -1,3 +1,4 @@
+import { Credit } from "@/components/credit/Credit";
 import Image from "next/image";
 import Link from "next/link";
 import brand from "@/components/brand/brand.module.css";
@@ -172,6 +173,7 @@ export function LandingPage({ campaign, phone, prices, allowed = authorizations 
             <Link href="/politica-de-privacidade">Privacidade</Link>
           </nav>
           <p>Forró universitário, roots e dança híbrida em Salvador.</p>
+          <Credit />
         </footer>
       </section>
     </div>
