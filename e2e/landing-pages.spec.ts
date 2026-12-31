@@ -1,7 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const pages = ["/", "/evolua-no-forro", "/forro-roots"];
+
+/**
+ * For the tests that go through many sizes. Leaving a page while it fetches a photo can lock that photo in the image
+ * optimizer of `next start`, and then "load" never comes. These tests measure layout, which needs the styles and the fonts.
+ */
+async function open(page: Page, path: string, size?: { width: number; height: number }) {
+  if (size) { await page.goto("about:blank"); await page.setViewportSize(size); }
+  await page.goto(path, { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => document.fonts.ready);
+}
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("priscilla-tracking-consent-2", "rejected"));
@@ -10,8 +20,7 @@ test.beforeEach(async ({ page }) => {
 for (const path of pages) {
   test(`${path} fits every width, with the contact on the first screen`, async ({ page }) => {
     for (const [width, height] of [[320, 640], [360, 740], [390, 844], [768, 1024], [1024, 720], [1280, 720], [1440, 900]]) {
-      await page.setViewportSize({ width, height });
-      await page.goto(path);
+      await open(page, path, { width, height });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}px`).toBe(true);
       const box = (await page.locator('#inicio a[href*="wa.me"]').boundingBox())!;
       expect(box.y + box.height, `button at ${width}x${height}`).toBeLessThanOrEqual(height);
@@ -68,7 +77,7 @@ for (const path of pages) test(`${path} on the first visit: the cookie notice ne
       };
       look();
     });
-    await page.goto(path);
+    await open(page, path);
     const notice = page.getByRole("region", { name: "Aviso de cookies" }), contact = page.locator('#inicio a[href*="wa.me"]');
     await expect(notice).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { padding: string }).padding), `room before the notice opens, ${path} at ${width}x${height}`)
@@ -141,20 +150,53 @@ test("the opening video and the dance floor can be paused, and stay still with r
 test("every public page ends with one credit, linked only where the visitor may leave", async ({ page }) => {
   const linked = ["/catalogo", "/catalogo/estudos-cursos", "/links", "/politica-de-privacidade", "/pagina-que-nao-existe"];
   for (const path of [...pages, "/agendar", ...linked]) for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto(path);
-    const credit = page.getByText("Site desenvolvido por Antônio Júnior");
+    await open(page, path, { width, height: 844 });
+    const credit = page.locator("[data-credit]");
     await expect(credit, path).toHaveCount(1);
-    await expect(credit.getByRole("link"), path).toHaveCount(linked.includes(path) ? 1 : 0);
     await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
     await expect(credit, path).toBeInViewport({ ratio: 1 });
-    // Nothing of the page's text comes after it, and nothing floats over it.
+
+    // Check full order, official SVGs, and link rules.
+    const link = credit.getByRole("link");
+    if (linked.includes(path)) {
+      await expect(link, path).toHaveCount(1);
+      await expect(link, path).toHaveAttribute("href", "https://www.antoniojr.com.br");
+      await expect(link, path).toHaveAttribute("target", "_blank");
+      await expect(link, path).toHaveAttribute("rel", "noopener");
+      await expect(link.locator('img[src="/brand/credito/antonio-junior.svg"]'), path).toHaveCount(1);
+      await expect(link.locator('img[src="/brand/credito/verified.svg"]'), path).toHaveCount(1);
+      expect(await link.textContent(), path).not.toContain("Site desenvolvido por");
+    } else {
+      await expect(link, path).toHaveCount(0);
+    }
+
+    await expect.poll(() => credit.evaluate((node) => {
+      const logo = node.querySelector('img[src="/brand/credito/antonio-junior.svg"]') as HTMLImageElement | null;
+      const badge = node.querySelector('img[src="/brand/credito/verified.svg"]') as HTMLImageElement | null;
+      return Boolean(
+        logo && logo.getAttribute("alt") === "" && logo.complete && logo.naturalWidth > 0 &&
+        badge && badge.getAttribute("alt") === "Verificado" && badge.complete && badge.naturalWidth > 0,
+      );
+    }), { message: `credit SVGs loaded on ${path} at ${width}px` }).toBe(true);
+
+    // Nothing of the page's text comes after it, nothing floats over it, and order is exact.
     expect(await credit.evaluate((node) => {
-      const box = node.getBoundingClientRect(), range = document.createRange();
-      range.selectNodeContents(node);
-      const text = range.getBoundingClientRect(), hit = document.elementFromPoint(text.right - 4, text.top + text.height / 2);
+      const text = node.textContent || "";
+      const leadIdx = text.indexOf("Site desenvolvido por");
+      const nameIdx = text.indexOf("Antônio Júnior");
+      const roleIdx = text.indexOf("Design & Estratégia");
+      const ordered = leadIdx >= 0 && nameIdx > leadIdx && roleIdx > nameIdx && !/Product Designer/i.test(text);
+
+      const box = node.getBoundingClientRect();
+      const strong = node.querySelector("strong")!;
+      const badge = node.querySelector('img[alt="Verificado"]')!;
+      const hitInside = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return Boolean(hit && node.contains(hit));
+      };
       const later = [...document.querySelectorAll("main :is(p, a, button, h2, li)")].filter((other) => !node.contains(other) && !other.closest("[data-shown]") && other.getClientRects().length && other.getBoundingClientRect().top >= box.bottom);
-      return { free: node.contains(hit), later: later.length, fits: document.documentElement.scrollWidth <= innerWidth };
-    }), `${path} at ${width}px`).toEqual({ free: true, later: 0, fits: true });
+      return { ordered, free: hitInside(strong) && hitInside(badge), later: later.length, fits: document.documentElement.scrollWidth <= innerWidth };
+    }), `${path} at ${width}px`).toEqual({ ordered: true, free: true, later: 0, fits: true });
   }
 });

@@ -19,6 +19,6 @@ export function CourseStudies({
       <div className={styles.heading}><span>Para aprofundar a sua dança</span><h1 id="courses-title">Cursos livres<span>.</span></h1><p>Três caminhos para explorar seu movimento.<br />Cada curso tem duração de <strong>1h</strong>.</p></div>
       <CourseCarousel headingLevel="h2" phone={phone} courses={courses} />
     </section>
-    <footer className={styles.footer}><Credit linked /></footer>
+    <footer className={styles.footer}><Credit linked tone="light" /></footer>
   </div>;
 }

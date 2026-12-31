@@ -29,7 +29,7 @@ export default async function PrivacyPage() {
       <h2>Contato</h2>
       <p>Dúvidas sobre esta página podem ser enviadas diretamente a Priscilla pelo WhatsApp.</p>
       <a className={styles.contact} href={buildWhatsAppUrl(whatsappPhone, "Oi, Priscilla! Tenho uma dúvida sobre a página e a privacidade.")}>Falar com Priscilla</a>
-      <footer className={styles.footer}><Credit linked /></footer>
+      <footer className={styles.footer}><Credit linked tone="light" /></footer>
     </main>
   );
 }

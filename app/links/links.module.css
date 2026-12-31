@@ -30,7 +30,7 @@
 
 @media (max-width: 360px) { .catalog { grid-template-columns: 1fr 72px; padding-left: 20px; } .catalog img { width: 72px; } }
 @media (min-width: 900px) {
-  .bio { grid-template: 1fr / .92fr 1fr; height: max(100svh, 720px); }
+  .bio { grid-template: 1fr / .92fr 1fr; min-height: max(100svh, 720px); }
   .portrait { height: auto; min-height: 0; }
   .portrait h1 { bottom: 48px; }
   .portrait h1 img { width: min(34vw, 460px); }

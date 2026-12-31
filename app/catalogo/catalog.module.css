@@ -105,7 +105,7 @@
 .closing > a { width: 100%; margin-top: 24px; }
 .closing .monogram { position: absolute; z-index: -1; top: 72px; right: 14px; width: 104px; height: auto; }
 .footer { margin-top: 72px; padding-top: 28px; border-top: 1px solid rgb(250 245 236 / 30%); }
-.footer img { width: min(320px, 100%); height: auto; }
+.footer > img { width: min(320px, 100%); height: auto; }
 .footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 12px; }
 .footer nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; text-underline-offset: 4px; }
 .footer p { margin-top: 16px; font-size: 16px; }
@@ -187,7 +187,7 @@
   .closing > a { width: auto; margin-top: 32px; }
   .closing .monogram { top: 84px; right: 6%; width: clamp(250px, 25vw, 470px); }
   .footer { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 0 48px; }
-  .footer img { grid-row: 1 / 3; }
+  .footer > img { grid-row: 1 / 3; }
   .footer nav, .footer p { justify-self: end; margin: 0; }
 }
 
