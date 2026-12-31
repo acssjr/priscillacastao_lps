@@ -16,9 +16,11 @@ const image = (name: string, width: number, alt: string): LandingImage => ({ src
 const armsUp = image("ensaio-02", 1118, "Priscilla Castão sorrindo, com os braços para cima, em passo de dança");
 const armOut = image("ensaio-01", 1500, "Priscilla Castão dançando descalça, com o braço estendido");
 const smiling = image("ensaio-03", 1118, "Priscilla Castão descalça, sorrindo, ao lado de um banco de madeira");
-/** Photos of Priscilla by herself, for the place of the pair photo. */
+/** Photos of Priscilla by herself, for the place of the pair. */
 export const alone = [armOut, armsUp, smiling];
-export const pair: LandingImage = { src: "/images/priscilla-castao-forro-roots-capa.webp", width: 720, height: 1280, alt: "Priscilla Castão dançando forró com um parceiro" };
+/** First frames of videos: see MOVING in CampaignPhoto. */
+export const pair: LandingImage = { src: "/images/marca/conduz.webp", width: 900, height: 1366, alt: "Priscilla Castão dançando em dupla em uma aula" };
+const party: LandingImage = { src: "/images/marca/baile-cor.webp", width: 900, height: 1600, alt: "Priscilla Castão dançando em dupla em um baile" };
 
 const roles = "Pode vir sem par: eu ensino a conduzir e a ser conduzido.";
 const note = "Abre o WhatsApp com a mensagem pronta. É só enviar.";
@@ -134,7 +136,7 @@ const dancer: PageContent = {
   opening: {
     title: "Dê mais fluidez ao forró que você já dança.",
     body: "Eu danço com você, sinto onde trava e a gente ajusta na hora. Aulas particulares em Salvador.",
-    roles, note, image: smiling,
+    roles, note, image: party,
     ...contact("Quero ajustar minha dança", "Já danço forró e quero ajustar minha dança com você.", EXPERIENCE, "O que quero melhorar:", DATES),
   },
   doubts: {
@@ -160,7 +162,7 @@ const dancer: PageContent = {
     dupla: { ...dupla, body: "Pra vocês que já dançam juntos e querem se entender melhor. Eu acompanho cada pessoa de perto.", ...contact("Queremos dançar melhor", "A gente já dança e quer a aula em dupla de 1h ({dupla} pra dupla).", "O que a gente quer melhorar:", PAIR_DATES) },
     group: { ...contact("", "Tenho um grupo que já dança e quer uma aula com você.", "Quantas pessoas:", "O que o grupo quer melhorar:", GROUP_DATES), ...group },
   },
-  story: { ...story, image: armOut },
+  story: { ...story, image: smiling },
   questions: {
     title: questionsTitle,
     items: [

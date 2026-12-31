@@ -57,11 +57,9 @@ export function Doubts({ content, scenes, context, quote }: Props) {
 
   return <div className={styles.stage} data-quote={quote ? true : undefined} data-hides-contact>
     {scenes.map((scene, index) => <div key={index} className={styles.scene} data-on={index === current}>
-      <Image src={scene.glow} alt="" width={600} height={760} unoptimized className={styles.glow} />
-      {(seen.includes(index) || index === current) && <div className={styles.media} data-short={"photo" in scene || scene.phone ? true : undefined} style={{ "--focus-point": scene.position, "--phone-focus": scene.phone ?? scene.position } as React.CSSProperties}>
-        {"video" in scene
-          ? <LoopVideo src={`/videos/${scene.video}`} poster={`/images/marca/${scene.video}.webp`} label={scene.label} active={index === current} />
-          : <Image src={scene.photo} alt="" width={scene.width} height={scene.height} sizes="(min-width: 900px) 620px, 100vw" quality={85} />}
+      <Image src={`/images/marca/luz-${scene.video}.webp`} alt="" width={600} height={760} unoptimized className={styles.glow} />
+      {(seen.includes(index) || index === current) && <div className={styles.media} data-short={scene.phone ? true : undefined} style={{ "--focus-point": scene.position, "--phone-focus": scene.phone ?? scene.position } as React.CSSProperties}>
+        <LoopVideo src={`/videos/${scene.video}`} poster={`/images/marca/${scene.video}.webp`} label={scene.label} active={index === current} />
       </div>}
     </div>)}
     <div ref={tabs} className={`${styles.tabs} ${brand.glass}`} role={editing?.enabled ? undefined : "tablist"} aria-labelledby="doubts-title" onKeyDown={onKeyDown}>

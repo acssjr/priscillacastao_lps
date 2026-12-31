@@ -1,17 +1,16 @@
-import type { Authorizations, Person } from "./authorizations";
+import type { Person } from "./authorizations";
 import type { CampaignId } from "./registry";
 
-/** What fills each doubt. `glow` is a blurred version of the same picture. */
-export type Scene = { glow: string; position: string; /** Framing on phones, for a picture whose face must stay above the answer. */ phone?: string } & ({ video: string; label: string } | { photo: string; width: number; height: number });
+/** What fills each doubt: a silent video and a blurred version of it behind. `phone`: framing on phones, for a face that must stay above the answer. */
+export type Scene = { video: string; label: string; position: string; phone?: string };
 
-const glow = (name: string) => `/images/marca/luz-${name}.webp`;
-const portrait: Scene = { photo: "/images/priscilla-castao-instagram-DYf07MJEQ9z-01.webp", width: 900, height: 1200, glow: glow("retrato"), position: "42% 20%" };
-const armsUp: Scene = { photo: "/images/marca/ensaio-02.webp", width: 1118, height: 1560, glow: glow("ensaio"), position: "50% 20%" };
-const armOut: Scene = { photo: "/images/marca/ensaio-01.webp", width: 1500, height: 1560, glow: glow("ensaio"), position: "62% 30%" };
+const group: Scene = { video: "turma", label: "Priscilla em uma aula com a turma", position: "50% 10%" };
 /** She answers someone who wrote "sou tímido", so it only fits that doubt. */
-const shy: Scene = { video: "timidez", label: "Priscilla fala sobre timidez", glow: glow("timidez"), position: "50% 0%", phone: "50% 33%" };
-const feet: Scene = { video: "passos-pe", label: "passos de forró, de perto", glow: glow("passos-pe"), position: "50% 60%" };
-const lesson: Scene = { video: "aula-roots", label: "trecho de uma aula de forró", glow: glow("aula-roots"), position: "50% 10%" };
+const shy: Scene = { video: "timidez", label: "Priscilla fala sobre timidez", position: "50% 0%", phone: "50% 33%" };
+const embrace: Scene = { video: "abraco", label: "Priscilla dançando abraçada", position: "70% 40%" };
+const feet: Scene = { video: "passos-pe", label: "passos de forró, de perto", position: "50% 60%" };
+const opening: Scene = { video: "inauguracao", label: "um casal dança em um baile", position: "50% 30%" };
+const footwork: Scene = { video: "itaunas", label: "jogo de pernas em um baile", position: "50% 30%" };
 
 type Layout = {
   /** "side": text at the foot of the photo on phones. "invite": text first, photo below. */
@@ -24,25 +23,10 @@ type Layout = {
   questionsPhoto: { src: string; width: number; height: number };
 };
 
-/*
- * Rodada 9 used videos that show students, dance partners and strangers (turma, abraço, conduz, bailes). The repository is
- * public, so those files only come in after each person agrees. Until then these scenes use Priscilla alone or files already published.
- */
-export function pageLayout(id: CampaignId, allowed: Authorizations): Layout {
-  const withStudent = allowed.nandaLesson ? lesson : armsUp;
-  const layouts: Record<CampaignId, Layout> = {
-    "forro-do-zero": {
-      cover: "side", scenes: [portrait, shy, withStudent, feet], quote: { option: 3, person: "bruno" },
-      questionsPhoto: { src: "/images/marca/ensaio-01.webp", width: 1500, height: 1560 },
-    },
-    "forro-evolucao": {
-      cover: "side", scenes: [feet, armOut, armsUp, allowed.nandaLesson ? lesson : portrait],
-      questionsPhoto: { src: "/images/marca/ensaio-02.webp", width: 1118, height: 1560 },
-    },
-    "forro-roots": {
-      cover: "invite", scenes: [portrait, armsUp, feet, allowed.nandaLesson ? lesson : armOut], practiceFirst: true,
-      questionsPhoto: { src: "/images/marca/ensaio-02.webp", width: 1118, height: 1560 },
-    },
-  };
-  return layouts[id];
-}
+const armOut = { src: "/images/marca/ensaio-01.webp", width: 1500, height: 1560 }, armsUp = { src: "/images/marca/ensaio-02.webp", width: 1118, height: 1560 };
+
+export const pageLayout: Record<CampaignId, Layout> = {
+  "forro-do-zero": { cover: "side", scenes: [group, shy, embrace, feet], quote: { option: 3, person: "bruno" }, questionsPhoto: armOut },
+  "forro-evolucao": { cover: "side", scenes: [feet, opening, group, embrace], questionsPhoto: armsUp },
+  "forro-roots": { cover: "invite", scenes: [group, opening, feet, footwork], practiceFirst: true, questionsPhoto: armsUp },
+};

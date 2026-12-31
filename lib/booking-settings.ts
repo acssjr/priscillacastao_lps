@@ -160,7 +160,7 @@ export function validateBookingSettingsInput(
   const rawPhone = typeof obj.whatsappPhone === 'string' ? obj.whatsappPhone : ''
   const normalizedPhone = normalizeBookingPhone(rawPhone)
   if (!normalizedPhone) {
-    return { ok: false, error: 'Informe um WhatsApp de atendimento válido com DDD (ex: 77 99842-2026).' }
+    return { ok: false, error: 'Informe um WhatsApp de atendimento válido com DDD (ex: 00 90000-0000).' }
   }
 
   let normalizedInstagram = DEFAULT_BOOKING_SETTINGS.instagramUrl

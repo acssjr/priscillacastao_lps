@@ -16,7 +16,11 @@
 .picture { position: absolute; z-index: 0; inset: 0; overflow: hidden; }
 .picture::after { content: ""; position: absolute; inset: 0 0 auto; height: 160px; background: linear-gradient(rgb(43 23 14 / 62%), transparent); }
 .picture picture { position: absolute; inset: 0; }
-.veil { position: absolute; z-index: 3; inset: 34% 0 0; background: linear-gradient(transparent, var(--tint) 44%, var(--night) 88%); }
+/* A video lies over its own first frame. The box opens no layer of its own, so the pause button stays above the text. */
+.picture[data-moving] { z-index: auto; }
+.picture video { position: absolute; width: 100%; object-fit: cover; object-position: 50% 0; }
+.picture[data-moving] button { z-index: 7; top: 84px; right: var(--edge); }
+.veil { pointer-events: none; position: absolute; z-index: 3; inset: 34% 0 0; background: linear-gradient(transparent, var(--tint) 44%, var(--night) 88%); }
 .intro { position: relative; z-index: 5; padding-top: 108px; padding-bottom: 56px; }
 .intro h1 { font-size: min(14.2vw, 64px); letter-spacing: -.055em; line-height: .93; }
 .intro > p { max-width: 30em; margin-top: 16px; }
@@ -55,8 +59,9 @@
 /* Both sides of the dance */
 .roles { display: grid; background: var(--paper); }
 .frame { position: relative; min-height: 112vw; overflow: clip; background: var(--coffee); }
-.frame picture { position: absolute; inset: 0; }
-.frame img { object-position: 50% 30%; }
+.frame :is(picture, video) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame :is(img, video) { object-fit: cover; object-position: 50% 30%; }
+.frame button { top: 16px; right: var(--edge); }
 .sides { display: flex; flex-direction: column; gap: 32px; padding-block: 44px 0; }
 .sides > div p { max-width: 30em; margin-top: 16px; font-size: 19px; }
 .sides li { padding: 20px 0; border-top: 1px solid rgb(69 41 28 / 20%); }
@@ -117,11 +122,12 @@
 .browse svg { width: 20px; }
 
 /* A breath between the comments and the classes */
-.ball { isolation: isolate; display: grid; gap: 16px; padding-block: var(--section) 40px; overflow: clip; background: var(--night); color: var(--paper); }
-.ball::before, .classes::before { content: ""; position: absolute; z-index: -1; inset: 0; background: rgb(43 23 14 / 56%); }
-.ball::before { background: linear-gradient(rgb(43 23 14 / 40%), var(--night)); }
+.ball { padding-top: var(--section); overflow: clip; background: var(--night); color: var(--paper); }
 .ball h2 { font-size: min(16vw, 76px); letter-spacing: -.055em; line-height: .92; }
-.ball .piece { width: min(52vw, 220px); height: auto; margin-left: auto; }
+.floor { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; height: 112vw; margin-top: 32px; overflow: hidden; }
+.floor video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.ball button { bottom: 16px; left: var(--edge); }
+.classes::before { content: ""; position: absolute; z-index: -1; inset: 0; background: rgb(43 23 14 / 56%); }
 
 /* Classes and prices */
 .classes { isolation: isolate; padding-block: var(--section); overflow: clip; background: var(--night); color: var(--paper); }
@@ -184,10 +190,14 @@
 .footer p { margin-top: 16px; font-size: 16px; }
 
 @media (max-width: 899px) {
-  .cover[data-cover="side"] .picture picture { inset: -4svh 0 auto; height: 86svh; -webkit-mask: linear-gradient(#000 64%, transparent); mask: linear-gradient(#000 64%, transparent); }
+  .floor video:nth-child(2) { display: none; }
+  .cover[data-cover="side"] .picture :is(picture, video) { inset: -4svh 0 auto; height: 86svh; }
+  /* The photo fades into the wall under a gradient: cheaper than a mask over a playing video, same look. */
+  .cover[data-cover="side"] .picture::after { height: 82svh; background: linear-gradient(rgb(43 23 14 / 62%), transparent 160px), linear-gradient(transparent 62.24%, var(--wall)); }
   /* First visit: the button stays above the cookie notice. Kept until the page is left, so answering moves nothing. */
   :global(html[data-first-visit]) .cover[data-cover="side"] .intro { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
-  .cover[data-cover="side"] .picture img { object-position: 52% 0; }
+  .cover[data-cover="side"] .picture:not([data-moving]) img { object-position: 52% 0; }
+  .picture[data-moving] img { object-position: 50% 0; }
   .cover[data-cover="invite"] { justify-content: flex-start; background: linear-gradient(rgb(43 23 14 / 62%), transparent 160px), var(--wall); }
   .cover[data-cover="invite"] .veil { display: none; }
   .cover[data-cover="invite"] .intro { order: -1; padding-top: 116px; padding-bottom: 0; }
@@ -242,6 +252,11 @@
   .cover { min-height: max(600px, calc(100svh + 48px)); }
   .picture picture { inset: 0 0 40px; }
   .picture img { object-position: 100% 62%; }
+  /* The video is upright: it takes the right side and fades into the colour behind the text. */
+  .cover:has([data-moving]) { background: linear-gradient(100deg, var(--night), #4a2716 55%, #6b3a1c); }
+  .picture[data-moving] :is(picture, video) { inset: 0 0 0 auto; width: 56vw; height: 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); }
+  .picture[data-moving] :is(img, video) { object-position: 50% 22%; }
+  .picture[data-moving] button { top: auto; bottom: 88px; }
   .veil { inset: 0; background: linear-gradient(90deg, rgb(43 23 14 / 62%), rgb(43 23 14 / 30%) 40%, transparent 62%); }
   .intro { width: min(62vw, 1180px); margin-block: auto; padding-top: 128px; padding-bottom: 7svh; }
   .intro h1 { font-size: min(7.3vw, 15.5svh, 136px); }
@@ -312,9 +327,13 @@
   .pile [data-person="nanda"] .piece { bottom: 10%; width: 290px; }
   .browse { grid-row: 2; grid-column: 1; align-self: start; justify-content: flex-start; }
 
-  .ball { grid-template-columns: 1fr auto; align-items: end; padding-block: clamp(80px, 9vw, 150px) 40px; }
-  .ball h2 { font-size: clamp(70px, 8.6vw, 160px); }
-  .ball .piece { width: clamp(260px, 24vw, 420px); }
+  .ball { display: grid; padding-top: 0; }
+  .ball::after { content: ""; z-index: 2; grid-area: 1 / 1; background: linear-gradient(transparent 40%, rgb(43 23 14 / 90%)); pointer-events: none; }
+  .ball h2 { z-index: 3; grid-area: 1 / 1; align-self: end; padding-bottom: 64px; font-size: clamp(70px, 8.6vw, 160px); }
+  .floor { grid-area: 1 / 1; grid-template-columns: repeat(3, 1fr); height: min(112vh, 1000px); margin: 0; }
+  .ball button { top: 28px; right: var(--edge); bottom: auto; left: auto; }
+
+  .frame button { top: auto; right: auto; bottom: 28px; left: var(--edge); }
 
   .options { grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; }
   .options article { grid-template-rows: 1fr auto; grid-template-columns: 1fr clamp(150px, 16.5vw, 290px); column-gap: 24px; min-height: clamp(440px, 36vw, 600px); padding: clamp(28px, 3vw, 48px); border-radius: 36px; }
@@ -368,7 +387,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .frame picture { height: 112%; animation: settle linear both; animation-timeline: view(); }
     .pile { animation: arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
-    :is(.approach, .ball) .piece { animation: drift linear both; animation-timeline: view(); }
+    .approach .piece { animation: drift linear both; animation-timeline: view(); }
   }
 }
 @keyframes settle { from { transform: translateY(-10.7%); } to { transform: none; } }

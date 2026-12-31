@@ -46,7 +46,6 @@ describe("CMS real persistence and authorization", () => {
     const original = await (await GET()).json();
     const values = structuredClone(original.draft);
     values["forro-do-zero"].questions.title = "Dúvidas editadas pelo painel";
-    values["forro-do-zero"].whatsapp.phone = "5571999999999";
     const saved = await (await request({ action:"save", revision:original.revision, values })).json();
     expect(saved.published["forro-do-zero"].questions.title).toBe(original.published["forro-do-zero"].questions.title);
     const published = await (await request({ action:"publish", revision:saved.revision, values })).json();
@@ -136,7 +135,8 @@ describe("CMS real persistence and authorization", () => {
     const { publishedCampaign } = await import("./public");
     const live = await publishedCampaign("forro-do-zero");
     expect(live.opening).toEqual(defaults["forro-do-zero"].opening);
-    expect(live.whatsapp.phone).toBe("5571999999999");
+    // The phone of an old version is not a source any more.
+    expect(JSON.stringify(live)).not.toContain("5571999999999");
 
     await activate();
     const state = await readState();
@@ -146,8 +146,22 @@ describe("CMS real persistence and authorization", () => {
     const disk = JSON.parse(await readFile(file, "utf8")).draft["forro-do-zero"];
     expect(disk.hero.title).toBe("Título antigo, forró do zero");
     expect(disk.opening.title).toBe("Título novo");
+    expect(JSON.stringify(disk)).not.toContain("5571999999999");
     // Untouched blocks are not frozen: a later correction in the code still reaches the page.
     expect(disk.questions).toBeUndefined();
+  });
+  it("recovers an old version without bringing back its phone and Instagram", async () => {
+    await activate();
+    const { mutateState, readState } = await import("./store");
+    const { defaults } = await import("./catalog");
+    const old = structuredClone(defaults) as unknown as Record<string, { instagram?: string; whatsapp: { phone?: string }; questions: { title: string } }>;
+    for (const campaign of Object.values(old)) { campaign.whatsapp.phone = "5571999999999"; campaign.instagram = "https://www.instagram.com/perfil_antigo/"; campaign.questions.title = "Dúvidas de antes"; }
+    await mutateState(state => { state.history.unshift({ id: "old", date: new Date().toISOString(), label: "Antiga", values: old as unknown as typeof defaults }); });
+    const response = await request({ action: "restore", revision: (await readState()).contentRevision, id: "old" });
+    expect(response.status).toBe(200);
+    const { draft } = await response.json();
+    expect(draft["forro-roots"].questions.title).toBe("Dúvidas de antes");
+    expect(JSON.stringify(draft)).not.toMatch(/5571999999999|perfil_antigo/);
   });
   it("keeps public defaults available without a production database", async () => {
     vi.stubEnv("NODE_ENV","production");

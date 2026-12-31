@@ -37,7 +37,7 @@ export function editorGroups(section: string): { title: string; paths: FieldPath
     case "story": return [group("Apresentação de Priscilla","story",["title","body","ending"]),group("Anos","story",["milestones"]),group("Foto e enquadramento","story",["image"])];
     case "questions": return [group("Apresentação das dúvidas","questions",["title"]),group("Perguntas e respostas","questions",["items"])];
     case "farewell": return [group("Mensagem principal","farewell",["title","body"]),button("farewell")];
-    case "contact": return [group("WhatsApp","whatsapp",["phone"]),{title:"Instagram",paths:[["instagram"]]},group("Botões do topo e flutuante","contacts",["header","floating"])];
+    case "contact": return [group("Botões do topo e flutuante","contacts",["header","floating"])];
     default: return [group("Busca e compartilhamento","search",["title","description","ogAlt"])];
   }
 }

@@ -24,6 +24,7 @@ export async function listSlots(admin=false):Promise<unknown[]>{
  if(localMode()){const {localDatabase,nowInBrazil}=await import('./scheduling-local');const rows=localDatabase().prepare('SELECT * FROM appointments ORDER BY slot').all();return admin?rows.map(r=>({...r,enabled:Boolean(r.enabled)})):rows.filter(r=>r.enabled).map(r=>({slot:r.slot,reserved:r.name!==null||String(r.slot)<=nowInBrazil()}))}
  await ready();const sql=db();return admin?await sql`SELECT slot,name,phone,email,created_at,enabled,version,booking_id FROM priscilla_appointments ORDER BY slot`:await sql`SELECT slot,(name IS NOT NULL OR (start_at AT TIME ZONE 'America/Sao_Paulo')<=now()) AS reserved FROM priscilla_appointments WHERE enabled=true ORDER BY slot`
 }
+/** The one place where every page, the booking and the messages get the phone, the Instagram and the prices. */
 export async function getBookingSettings():Promise<BookingSettings>{
  try{
   if(localMode()){
@@ -37,7 +38,8 @@ export async function getBookingSettings():Promise<BookingSettings>{
   if(!rows[0]?.config)return {...DEFAULT_BOOKING_SETTINGS}
   const parsed=typeof rows[0].config==='string'?JSON.parse(rows[0].config):rows[0].config
   return sanitizeBookingSettings(parsed)
- }catch{
+ }catch(error){
+  if(process.env.DATABASE_URL)console.error('Configurações do agendamento indisponíveis:',error instanceof Error?error.message:'armazenamento')
   return {...DEFAULT_BOOKING_SETTINGS}
  }
 }

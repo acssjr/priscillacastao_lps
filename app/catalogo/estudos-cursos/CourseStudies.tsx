@@ -9,7 +9,7 @@ export function CourseStudies({
   phone,
   courses,
 }: {
-  phone?: string;
+  phone: string;
   courses?: FreeCourse[];
 }) {
   return <div className={styles.page}>

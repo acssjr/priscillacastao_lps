@@ -123,7 +123,7 @@ test('aplica mensagem personalizada, cidade e WhatsApp configurados pela gestora
       json: {
         slots: [slot('14:00')],
         settings: {
-          whatsappPhone: '5577998422026',
+          whatsappPhone: '5500900000000',
           city: 'Salvador',
           locationNote: 'Estúdio no Rio Vermelho',
           confirmationNote: 'Te espero no estúdio no Rio Vermelho!',
@@ -149,7 +149,7 @@ test('aplica mensagem personalizada, cidade e WhatsApp configurados pela gestora
   await page.getByRole('button', { name: 'Confirmar agendamento' }).click()
   await expect(page.getByText('Te espero no estúdio no Rio Vermelho!')).toBeVisible()
   const url = new URL((await page.getByRole('link', { name: 'Enviar mensagem no WhatsApp' }).getAttribute('href'))!)
-  expect(url.pathname).toBe('/5577998422026')
+  expect(url.pathname).toBe('/5500900000000')
   expect(url.searchParams.get('text')).toBe(
     'Olá Priscilla! Aqui é Bruno Costa. Reservei aula em Salvador (Estúdio no Rio Vermelho) para 08/11/2026 às 14:00.',
   )

@@ -6,6 +6,9 @@ import Booking from './booking'
 const base = new URL(DEFAULT_BOOKING_SITE_URL)
 const shareImage = `${DEFAULT_BOOKING_SITE_URL}/brand/agendamento-preview-v3.jpg`
 
+// Redone when something is saved in the panel (refreshSite). The hour only covers what changes outside of it.
+export const revalidate = 3600;
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getBookingSettings()
   const description = `Escolha uma data e um horário para sua aula de forró com Priscilla em ${settings.city}.`
@@ -40,6 +43,6 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function Page() {
-  return <Booking />
+export default async function Page() {
+  return <Booking initial={await getBookingSettings()} />
 }

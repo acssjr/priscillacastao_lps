@@ -106,8 +106,8 @@ export const PreviousCampaignSchema = z.object({
     items: z.array(z.object({ question: z.string().min(1), answer: z.string().min(1) })).min(1).max(30),
   }),
   closing: RichSectionSchema.extend({ cta: z.string().min(2) }),
+  // The number and the Instagram saved here by older versions are dropped: both live in the booking settings.
   whatsapp: z.object({
-    phone: z.string().regex(/^55\d{10,11}$/, "Informe o WhatsApp com 55, DDD e número."),
     messages: z.object({
       general: z.string().min(20),
       individual: z.string().min(20),
@@ -115,7 +115,6 @@ export const PreviousCampaignSchema = z.object({
       "grupo-workshop": z.string().min(20),
     }),
   }),
-  instagram: z.string().url().refine(value => value.startsWith("https://"), "Use https://.").optional(),
 });
 
 const text = z.string().trim().min(1);

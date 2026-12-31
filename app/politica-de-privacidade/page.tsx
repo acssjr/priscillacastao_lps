@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { resolvePublicContact } from "@/lib/cms/public";
+import { getBookingSettings } from "@/lib/scheduling-service";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { ConsentChoice } from "@/components/consent/ConsentChoice";
 import styles from "./privacy.module.css";
 
+// Redone when something is saved in the panel (refreshSite). The hour only covers what changes outside of it.
+export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Política de privacidade | Priscilla Castão",
   robots: { index: true, follow: true },
 };
 
 export default async function PrivacyPage() {
-  const { whatsappPhone } = await resolvePublicContact();
+  const { whatsappPhone } = await getBookingSettings();
   return (
     <main className={styles.page}>
       <Link href="/">Voltar para a página de aulas</Link>

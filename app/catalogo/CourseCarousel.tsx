@@ -10,7 +10,7 @@ import { COURSE_IDS, buildCatalogContact, contactTracking } from "@/content/cata
 import { trackEvent } from "@/lib/analytics";
 import { DEFAULT_CATALOG_PRICES, type CatalogPricingSettings } from "@/lib/booking-settings";
 import { freeCourses as defaultFreeCourses, type FreeCourse } from "@/content/class-catalog";
-import { DEFAULT_WHATSAPP_PHONE, buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import beam from "@/components/ui/WhatsAppLink.module.css";
 import styles from "./CourseCarousel.module.css";
 
@@ -20,12 +20,12 @@ gsap.registerPlugin(Flip, useGSAP);
 
 export function CourseCarousel({
   headingLevel = "h3",
-  phone = DEFAULT_WHATSAPP_PHONE,
+  phone,
   courses = defaultFreeCourses,
   prices = DEFAULT_CATALOG_PRICES,
 }: {
   headingLevel?: "h2" | "h3";
-  phone?: string;
+  phone: string;
   courses?: FreeCourse[];
   prices?: CatalogPricingSettings;
 }) {

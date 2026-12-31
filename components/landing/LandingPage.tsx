@@ -14,9 +14,10 @@ import type { CampaignId } from "@/content/landing-pages/registry";
 import type { LandingCampaign } from "@/content/landing-pages/schema";
 import { parsePrice, shortPrice } from "@/lib/analytics";
 import type { CatalogPricingSettings } from "@/lib/booking-settings";
-import { CampaignPhoto } from "./CampaignPhoto";
+import { CampaignPhoto, isMoving } from "./CampaignPhoto";
 import { Comments } from "./Comments";
 import { Contact, contactUrl } from "./Contact";
+import { DanceFloor } from "./DanceFloor";
 import { Doubts } from "./Doubts";
 import { Questions } from "./Questions";
 import styles from "./landing.module.css";
@@ -27,12 +28,12 @@ const PAGES = [
   { route: "/forro-roots", name: "Forró roots" },
 ];
 
-type Props = { campaign: LandingCampaign; prices: CatalogPricingSettings; allowed?: Authorizations };
+type Props = { campaign: LandingCampaign; phone: string; prices: CatalogPricingSettings; allowed?: Authorizations };
 
-export function LandingPage({ campaign, prices, allowed = authorizations }: Props) {
+export function LandingPage({ campaign, phone, prices, allowed = authorizations }: Props) {
   const { opening, doubts, roles, approach, lesson, practice, comments, ball, classes, story, questions, farewell, contacts } = campaign;
-  const layout = pageLayout(campaign.id as CampaignId, allowed);
-  const context = { phone: campaign.whatsapp.phone, prices };
+  const layout = pageLayout[campaign.id as CampaignId];
+  const context = { phone, prices };
   const quotes = comments.quotes.map((quote, index) => ({ ...quote, index })).filter((quote) => allowed[quote.key]);
   const quoted = layout.quote && quotes.find((quote) => quote.key === layout.quote!.person);
   const pile = quotes.filter((quote) => quote !== quoted);
@@ -78,7 +79,7 @@ export function LandingPage({ campaign, prices, allowed = authorizations }: Prop
 
     <div className={brand.stack} data-stack="cover">
       <section id="inicio" className={styles.cover} data-cover={layout.cover} aria-labelledby="opening-title">
-        <div className={styles.picture}><CampaignPhoto priority image={opening.image} field="opening.image" /></div>
+        <div className={styles.picture} data-moving={isMoving(opening.image.src) || undefined}><CampaignPhoto priority image={opening.image} field="opening.image" /></div>
         <div className={styles.veil} />
         <div className={`${styles.intro} ${brand.edge}`} data-hides-contact>
           <h1 id="opening-title"><CmsText field="opening.title" value={opening.title} /></h1>
@@ -115,14 +116,13 @@ export function LandingPage({ campaign, prices, allowed = authorizations }: Prop
       </div>
     </section>}
 
-    <section id="baile" className={`${styles.ball} ${brand.edge}`} aria-labelledby="ball-title">
-      <Image src={`/images/marca/luz-${allowed.nandaLesson ? "aula-roots" : "ensaio"}.webp`} alt="" width={600} height={760} unoptimized className={styles.glow} />
-      <h2 id="ball-title"><CmsText field="ball.title" value={ball.title} /></h2>
-      <Image src="/images/marca/acrilico-zabumba.webp" alt="" width={634} height={640} sizes="(min-width: 900px) 30vw, 52vw" quality={85} className={styles.piece} />
+    <section id="baile" className={styles.ball} aria-labelledby="ball-title">
+      <h2 id="ball-title" className={brand.edge}><CmsText field="ball.title" value={ball.title} /></h2>
+      <DanceFloor />
     </section>
 
     <section id="aulas" className={`${styles.classes} ${brand.edge}`} aria-labelledby="classes-title">
-      <Image src="/images/marca/luz-ensaio.webp" alt="" width={600} height={760} unoptimized className={styles.glow} />
+      <Image src="/images/marca/luz-baile.webp" alt="" width={600} height={760} unoptimized className={styles.glow} />
       <h2 id="classes-title"><CmsText field="classes.title" value={classes.title} /></h2>
       <div className={styles.options}>
         <article>

@@ -12,7 +12,7 @@ vi.mock("next/font/local", () => ({ default: () => ({ className: "saans" }) }));
 const ids: CampaignId[] = ["forro-do-zero", "forro-evolucao", "forro-roots"];
 const nobody = { nandaLesson: false, nanda: false, gibson: false, bruno: false, partner: false };
 const prices = { ...DEFAULT_CATALOG_PRICES, individualSingle: "R$ 131,00", individualPackage: "R$ 477,50", dupla: "R$ 222,00" };
-const show = (id: CampaignId, allowed = authorizations) => render(<LandingPage campaign={getCampaign(id)} prices={prices} allowed={allowed} />);
+const show = (id: CampaignId, allowed = authorizations) => render(<LandingPage campaign={getCampaign(id)} phone="5500900000000" prices={prices} allowed={allowed} />);
 const messages = () => screen.getAllByRole("link", { hidden: true }).map((link) => (link as HTMLAnchorElement).href).filter((href) => href.startsWith("https://wa.me/")).map((href) => new URL(href).searchParams.get("text")!);
 const text = () => document.querySelector("main")!.textContent!;
 
@@ -108,7 +108,7 @@ it("shows Priscilla alone when the dance partner is not authorised", () => {
   for (const id of ["forro-do-zero", "forro-evolucao", "forro-roots"] as const) {
     const { container, unmount } = show(id, { ...authorizations, partner: false });
     const alt = container.querySelector("#metodo img")!.getAttribute("alt")!;
-    expect(alt).not.toMatch(/parceiro/);
+    expect(alt).not.toMatch(/em dupla/);
     expect([...container.querySelectorAll("#inicio img, #sobre img")].map((photo) => photo.getAttribute("alt"))).not.toContain(alt);
     unmount();
   }

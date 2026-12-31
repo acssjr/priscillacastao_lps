@@ -56,8 +56,8 @@ test("every control reached with Tab is visible and shows focus without an outer
   expect(problems).toEqual([]);
 });
 
-test("on the first visit the cookie notice never covers the contact, and nothing jumps", async ({ browser, baseURL }) => {
-  for (const path of pages) for (const [width, height] of [[320, 568], [360, 560], [360, 640], [360, 800], [390, 664], [390, 844], [667, 375], [844, 390], [768, 1024], [1280, 720]]) {
+for (const path of pages) test(`${path} on the first visit: the cookie notice never covers the contact, and nothing jumps`, async ({ browser, baseURL }) => {
+  for (const [width, height] of [[320, 568], [360, 560], [360, 640], [360, 800], [390, 664], [390, 844], [667, 375], [844, 390], [768, 1024], [1280, 720]]) {
     const page = await browser.newPage({ baseURL, viewport: { width, height } });
     // Where the contact is at the first paint, before the notice opens.
     await page.addInitScript(() => {
@@ -108,10 +108,32 @@ test("the scene of a sentence loads only when it is chosen, and keeps playing", 
   await page.goto("/");
   await page.locator("#momento").getByRole("tablist").scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
-  expect(await loaded()).toEqual([]);
+  await expect.poll(loaded).toEqual([expect.stringContaining("turma")]);
   await page.getByRole("tab", { name: "Tenho vergonha." }).click();
-  await expect.poll(loaded).toEqual([expect.stringContaining("timidez")]);
+  await expect.poll(loaded).toEqual([expect.stringContaining("turma"), expect.stringContaining("timidez")]);
   // A browser that announces AV1 without decoding it must end up in the H.264 file.
   await page.waitForTimeout(4000);
-  expect(await page.locator("#momento video").evaluateAll((videos) => (videos as HTMLVideoElement[]).filter((video) => video.currentSrc && (video.error || video.paused)).length)).toBe(0);
+  expect(await page.locator("#momento video").evaluateAll((videos) => (videos as HTMLVideoElement[]).filter((video) => video.currentSrc.includes("timidez") && (video.error || video.paused)).length)).toBe(0);
+});
+
+test("the opening video and the dance floor can be paused, and stay still with reduced motion", async ({ browser, baseURL }) => {
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    const page = await browser.newPage({ baseURL, reducedMotion, viewport: { width: 390, height: 844 } });
+    await page.addInitScript(() => localStorage.setItem("priscilla-tracking-consent-2", "rejected"));
+    await page.goto("/evolua-no-forro");
+    for (const [place, visible] of [["#inicio", 1], ["#baile", 2]] as const) {
+      const playing = () => page.locator(`${place} video`).evaluateAll((videos) => (videos as HTMLVideoElement[]).filter((video) => !video.paused).length);
+      await page.locator(`${place} video`).first().scrollIntoViewIfNeeded();
+      const button = page.locator(place).getByRole("button", { name: /vídeo/ });
+      if (reducedMotion === "reduce") {
+        await expect(button).toHaveAccessibleName(/^Tocar/);
+        expect(await page.locator(`${place} video`).evaluateAll((videos) => (videos as HTMLVideoElement[]).map((video) => video.currentSrc).join(""))).toBe("");
+        await button.click();
+      }
+      await expect.poll(playing, { message: place }).toBe(visible);
+      await button.click();
+      await expect.poll(playing, { message: place }).toBe(0);
+    }
+    await page.close();
+  }
 });

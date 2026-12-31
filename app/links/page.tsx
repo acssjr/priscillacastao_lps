@@ -8,10 +8,12 @@ import { FeedbackLink } from "@/components/navigation/FeedbackLink";
 import { bioContact } from "@/content/catalog-contact";
 import { shortPrice, type TrackingEvent } from "@/lib/analytics";
 import { DEFAULT_BOOKING_SETTINGS } from "@/lib/booking-settings";
-import { resolvePublicContact } from "@/lib/cms/public";
+import { getBookingSettings } from "@/lib/scheduling-service";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./links.module.css";
 
+// Redone when something is saved in the panel (refreshSite). The hour only covers what changes outside of it.
+export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Priscilla Castão | Meus links",
   description: "Aulas de forró com Priscilla Castão em Salvador: valores, contato e trajetória.",
@@ -38,7 +40,7 @@ const paths: Array<{ id: BioLink; href: string; label: string }> = [
 ];
 
 export default async function LinksPage() {
-  const contact = await resolvePublicContact();
+  const contact = await getBookingSettings();
   // A message written in the panel wins over the default one.
   const message = contact.inquiryMessage === DEFAULT_BOOKING_SETTINGS.inquiryMessage ? bioContact.message : contact.inquiryMessage;
 

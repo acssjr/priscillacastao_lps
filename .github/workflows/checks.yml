@@ -11,6 +11,9 @@ permissions:
 concurrency:
   group: checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+env:
+  # Número fictício: os testes e o build de conferência não usam o real.
+  NEXT_PUBLIC_WHATSAPP_PHONE: '5500900000000'
 jobs:
   code:
     name: 1. Código, Tipagem e Segurança (Vitest)

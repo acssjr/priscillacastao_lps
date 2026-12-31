@@ -7,10 +7,12 @@ import { editableField, pathFromId, sectionForField, type FieldPath } from "@/li
 import { SectionEditor } from "./section-editor";
 import { AdminIcon } from "./admin-sidebar";
 import styles from "./visual-editor.module.css";
-export function VisualEditor({ campaignId, campaign, section, onCampaign, onSection, onChange, onChoose, onSave, onUndo, onRedo, canUndo, canRedo, busy, dirty }: {
+/** In use on every page. Edited only in the booking settings. */
+export type PanelContact = { phone: string; instagram: string };
+export function VisualEditor({ campaignId, campaign, section, onCampaign, onSection, onChange, onChoose, onSave, onUndo, onRedo, canUndo, canRedo, busy, dirty, contact }: {
   campaignId: CampaignId; campaign: LandingCampaign; section: string; onCampaign: (id: CampaignId) => void; onSection: (id: string) => void;
   onChange: (path: FieldPath,value: unknown) => void; onChoose: (path: FieldPath) => void; onSave: () => void; onUndo: () => void; onRedo: () => void;
-  canUndo: boolean; canRedo: boolean; busy: boolean; dirty: boolean;
+  canUndo: boolean; canRedo: boolean; busy: boolean; dirty: boolean; contact?: PanelContact;
 }) {
   const [selected,setSelected] = useState<string|null>(null);
   const [device,setDevice] = useState("desktop"), [zoom,setZoom] = useState("fit"), [enabled,setEnabled] = useState(true), [inspector,setInspector] = useState(true);
@@ -67,7 +69,8 @@ export function VisualEditor({ campaignId, campaign, section, onCampaign, onSect
       </div>
       {inspector && <aside id="section-controls" className={styles.inspector} data-selected={Boolean(selectedField)} aria-label="Controles da seção">
         <label className={styles.sectionSelect}>Parte do site<select value={section} onChange={event => chooseSection(event.target.value)}>{sections.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
-        <div className={styles.context}><h2>{current.title}</h2><p>{current.note}</p>{current.anchor && <button onClick={() => send({type:"focus",section})}>Localizar no site</button>}</div>
+        <div className={styles.context}><h2>{current.title}</h2><p>{current.note}</p>{current.anchor && <button onClick={() => send({type:"focus",section})}>Localizar no site</button>}
+          {section === "contact" && contact && <><p>WhatsApp em uso: <strong>{contact.phone}</strong><br />Instagram em uso: <strong>{contact.instagram}</strong></p><p>Valem para todas as páginas e para o agendamento. Para mudar, abra <a href="/admin/agendamentos">Agenda de aulas</a> e toque em Mensagens e página. Salve o rascunho antes.</p></>}</div>
         {selectedField && <div className={styles.selection}><div><strong>Você selecionou</strong><button aria-label="Limpar seleção" onClick={() => setSelected(null)}><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div><SectionEditor campaign={campaign} section={section} selectedPath={pathFromId(selected!)} ratio={ratios[selected!]} disabled={busy} onChange={onChange} onChoose={onChoose} search="" /><button onClick={() => send({type:"focus",id:selected})}>Destacar na página</button></div>}
         <p className={styles.hint}>Todos os campos desta seção</p>
         <SectionEditor campaign={campaign} section={section} omitPath={selectedField ? pathFromId(selected!) : undefined} disabled={busy} onChange={onChange} onChoose={onChoose} search="" />

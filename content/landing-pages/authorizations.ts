@@ -1,15 +1,15 @@
 /**
- * People who appear on the pages. Turn one off and its block leaves the page without a gap.
- * None of them had confirmed in writing on 30/12/2026: this is a blocker for publishing, not for the preview.
+ * People who appear on the pages. All of them authorised it, as Antônio confirmed on 30/12/2026.
+ * If someone changes their mind, turn them off here: their block leaves the page without a gap.
  */
 export const authorizations = {
-  /** Nanda's first roots class: the "practice" block and the same video inside the doubts. */
+  /** Nanda's first roots class: the "practice" block. */
   nandaLesson: true,
   /** Comments, by person. */
   nanda: true,
   gibson: true,
   bruno: true,
-  /** The dance partner in the photo of the two sides of the dance (already published). Off: Priscilla alone. */
+  /** The dance partner in the video of the two sides of the dance. Off: a photo of Priscilla alone. */
   partner: true,
 };
 export type Authorizations = typeof authorizations;

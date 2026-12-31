@@ -26,8 +26,7 @@ export function SectionEditor({ campaign, section, disabled, onChange, onChoose,
       const multiline = value.length > 65 || ["title", "body", "answer", "description", "message", "quote"].includes(key);
       return <div className={styles.field} key={id}><div className={styles.fieldHeading}><label htmlFor={id}>{title}</label><button type="button" disabled={disabled || typeof original !== "string" || value === original} onClick={() => {if (typeof original === "string") onChange(path,original);}}>Restaurar</button></div>
         {multiline ? <textarea id={id} value={value} rows={key === "answer" ? 4 : 3} maxLength={6000} disabled={disabled} onChange={e => onChange(path, e.target.value)} />
-          : <input id={id} type={key === "instagram" ? "url" : "text"} inputMode={key === "phone" ? "tel" : undefined} value={value} maxLength={6000} disabled={disabled} onChange={e => onChange(path, e.target.value)} />}
-        {key === "phone" && <small>Inclua 55, DDD e número, somente dígitos. Exemplo de formato: 5571999999999.</small>}
+          : <input id={id} type="text" value={value} maxLength={6000} disabled={disabled} onChange={e => onChange(path, e.target.value)} />}
         {key === "alt" && <small>Descreva a foto para quem usa leitor de tela.</small>}
       </div>;
     }

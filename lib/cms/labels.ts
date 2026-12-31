@@ -5,7 +5,7 @@ const labels: Record<string, string> = {
   shown: "Mostrar os três passos da aula", steps: "Passos", quotes: "Comentários", quote: "Comentário", name: "Nome", source: "De onde veio",
   individual: "Aula individual", dupla: "Aula em dupla", group: "Grupo", unit: "Texto junto do preço", lead: "Pergunta",
   milestones: "Anos", year: "Ano", ending: "Frase final", items: "Perguntas", question: "Pergunta", answer: "Resposta",
-  header: "Botão do topo", floating: "Botão flutuante", phone: "WhatsApp", instagram: "Link do Instagram", whatsapp: "WhatsApp",
+  header: "Botão do topo", floating: "Botão flutuante",
   description: "Descrição para busca", ogAlt: "Descrição para compartilhamento",
 };
 export function fieldLabel(key: string) { return labels[key] || key; }

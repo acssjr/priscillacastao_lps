@@ -7,6 +7,7 @@ import { validateContent, validateMediaReferences } from '@/lib/cms/catalog'
 
 export const runtime = 'nodejs'
 import { publicState } from '@/lib/cms/snapshot'
+import { refreshSite } from '@/lib/cms/refresh'
 export async function GET() {
   try { const user = await currentUser(); if (!user) throw new Error('Acesse sua conta.'); return NextResponse.json(publicState(await readState(), user), { headers: { 'Cache-Control': 'no-store' } }) }
   catch { return NextResponse.json({ error: 'Acesse sua conta para continuar.' }, { status: 401 }) }
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
         state.draft = validateContent({ ...state.draft, ...version.values })
       } else throw new Error('Ação inválida.')
     })
+    if (body.action === 'publish') refreshSite()
     return NextResponse.json(publicState(await readState(), actor))
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Não foi possível salvar. Tente novamente.' }, { status: 400 })
