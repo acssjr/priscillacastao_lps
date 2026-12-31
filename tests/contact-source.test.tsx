@@ -22,7 +22,7 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 const PAGES: Record<string, () => Promise<{ default: () => ReactElement | Promise<ReactElement> }>> = {
     "/": () => import("@/app/page"), "/evolua-no-forro": () => import("@/app/evolua-no-forro/page"), "/forro-roots": () => import("@/app/forro-roots/page"),
-    "/links": () => import("@/app/links/page"), "/catalogo": () => import("@/app/catalogo/page"), "/catalogo/estudos-cursos": () => import("@/app/catalogo/estudos-cursos/page"),
+    "/links": () => import("@/app/links/page"), "/bio": () => import("@/app/bio/page"), "/catalogo": () => import("@/app/catalogo/page"), "/catalogo/estudos-cursos": () => import("@/app/catalogo/estudos-cursos/page"),
     "/politica-de-privacidade": () => import("@/app/politica-de-privacidade/page"), "/agendar": () => import("@/app/agendar/page"),
 };
 const html = async (path: string) => renderToStaticMarkup(await (await PAGES[path]()).default());
@@ -57,7 +57,7 @@ it("changes every page when the contact changes in the booking settings", async 
   }
   expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
 
-  for (const path of ["/links", "/agendar"]) expect(await html(path), path).toContain(`href="${NEW_INSTAGRAM}"`);
+  for (const path of ["/links", "/bio", "/agendar"]) expect(await html(path), path).toContain(`href="${NEW_INSTAGRAM}"`);
 }, 30_000);
 
 it("uses the hosting variable when the database fails", async () => {

@@ -6,7 +6,7 @@ import Script from "next/script";
 import { useEffect } from "react";
 import { writeConsent } from "@/lib/consent";
 import { ADS_CONVERSION } from "@/lib/google-ads";
-import { BOOKING_HOST, GA_MEASUREMENT_ID, isMeasuredHost, isMeasuredPath } from "@/lib/google-analytics";
+import { BIO_HOST, BOOKING_HOST, GA_MEASUREMENT_ID, isMeasuredHost, isMeasuredPath, MAIN_SITE_ORIGIN } from "@/lib/google-analytics";
 import { ViewTracker } from "./ViewTracker";
 import { useConsent } from "./useConsent";
 import styles from "./consent.module.css";
@@ -72,7 +72,11 @@ export function Analytics({ hostname }: { hostname?: string }) {
         <section className={styles.banner} aria-label="Aviso de cookies">
           <p>
             Posso usar cookies do Google para medir visitas, botões e anúncios?{" "}
-            <Link href="/politica-de-privacidade">Privacidade</Link>
+            {host === BIO_HOST ? (
+              <a href={`${MAIN_SITE_ORIGIN}/politica-de-privacidade`}>Privacidade</a>
+            ) : (
+              <Link href="/politica-de-privacidade">Privacidade</Link>
+            )}
           </p>
           <div className={styles.actions}>
             <button type="button" onClick={() => writeConsent("rejected")}>Recusar</button>

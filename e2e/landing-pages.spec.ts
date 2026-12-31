@@ -1,3 +1,4 @@
+import http from "node:http";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -148,7 +149,7 @@ test("the opening video and the dance floor can be paused, and stay still with r
 });
 
 test("every public page ends with one credit, linked only where the visitor may leave", async ({ page }) => {
-  const linked = ["/catalogo", "/catalogo/estudos-cursos", "/links", "/politica-de-privacidade", "/pagina-que-nao-existe"];
+  const linked = ["/catalogo", "/catalogo/estudos-cursos", "/links", "/bio", "/politica-de-privacidade", "/pagina-que-nao-existe"];
   for (const path of [...pages, "/agendar", ...linked]) for (const width of [390, 1440]) {
     await open(page, path, { width, height: 844 });
     const credit = page.locator("[data-credit]");
@@ -199,4 +200,39 @@ test("every public page ends with one credit, linked only where the visitor may 
       return { ordered, free: hitInside(strong) && hitInside(badge), later: later.length, fits: document.documentElement.scrollWidth <= innerWidth };
     }), `${path} at ${width}px`).toEqual({ ordered: true, free: true, later: 0, fits: true });
   }
+});
+
+test("bio subdomain serves /bio at root with main-domain links and redirects known routes", async ({ baseURL }) => {
+  const target = new URL(baseURL!);
+  const requestAsBio = (path: string) => new Promise<{ status: number; location: string | undefined; body: string }>((resolve, reject) => {
+    const req = http.request(
+      { hostname: target.hostname, port: target.port, path, method: "GET", headers: { host: "bio.priscillacastao.com.br" } },
+      (res) => {
+        let body = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk) => { body += chunk; });
+        res.on("end", () => resolve({ status: res.statusCode ?? 0, location: res.headers.location, body }));
+      },
+    );
+    req.on("error", reject);
+    req.end();
+  });
+
+  const root = await requestAsBio("/");
+  expect(root.status).toBe(200);
+  expect(root.body).toContain("Por onde você quer começar?");
+  expect(root.body).toContain('href="https://priscillacastao.com.br/"');
+  expect(root.body).toContain('href="https://priscillacastao.com.br/#sobre"');
+  expect(root.body).toContain('href="https://priscillacastao.com.br/catalogo"');
+  expect(root.body).toContain("data-credit");
+
+  for (const path of ["/links", "/bio"]) {
+    const res = await requestAsBio(path);
+    expect(res.status, path).toBe(308);
+    expect(res.location, path).toBe("/");
+  }
+
+  const catalog = await requestAsBio("/catalogo");
+  expect(catalog.status).toBe(308);
+  expect(catalog.location).toBe("https://priscillacastao.com.br/catalogo");
 });
