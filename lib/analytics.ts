@@ -1,6 +1,7 @@
 import type { OfferKey } from "@/content/landing-pages/schema";
 import { readConsent } from "./consent";
 import { ADS_CONVERSION } from "./google-ads";
+import { BIO_HOST } from "./google-analytics";
 
 export type CatalogItemId =
   | "aula-individual-1"
@@ -49,8 +50,14 @@ const PAGE_CONTEXT: Record<string, { page_type: string; audience?: string }> = {
   "/evolua-no-forro": { page_type: "landing", audience: "ja_danca" },
   "/forro-roots": { page_type: "landing", audience: "roots" },
   "/links": { page_type: "bio" },
+  "/bio": { page_type: "bio" },
   "/catalogo": { page_type: "catalogo" },
 };
+
+export function resolvePageContext(pathname: string, hostname = ""): { page_type: string; audience?: string } | undefined {
+  if (hostname === BIO_HOST && pathname === "/") return PAGE_CONTEXT["/links"];
+  return PAGE_CONTEXT[pathname];
+}
 
 /** Panel prices are free text ("R$ 439,90"): anything unreadable is left out instead of guessed. */
 export function parsePrice(amount: string): number | undefined {
@@ -70,7 +77,7 @@ export function trackEvent(event: TrackingEvent): void {
     const { name, ...payload } = event;
     // Funnels break down by one event parameter, so item events carry the same `offer` as the WhatsApp click.
     const offer = "items" in payload ? { offer: payload.items[0].item_id } : {};
-    const params = { ...PAGE_CONTEXT[window.location.pathname], ...offer, ...payload };
+    const params = { ...resolvePageContext(window.location.pathname, window.location.hostname), ...offer, ...payload };
     window.dataLayer.push({ event: name, ...params });
     window.gtag?.("event", name, params);
     if (name === "whatsapp_click" && ADS_CONVERSION) window.gtag?.("event", "conversion", { send_to: ADS_CONVERSION.whatsapp });

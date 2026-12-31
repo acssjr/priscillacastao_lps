@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { parsePrice, trackEvent } from "./analytics";
+import { parsePrice, resolvePageContext, trackEvent } from "./analytics";
 import { writeConsent } from "./consent";
 
 describe("trackEvent", () => {
@@ -38,4 +38,10 @@ it.each([
   ["R$ 120 a R$ 150", undefined],
 ])("reads the panel price %s", (text, value) => {
   expect(parsePrice(text)).toBe(value);
+});
+
+it("maps bio subdomain root and /bio to the bio page context", () => {
+  expect(resolvePageContext("/", "bio.priscillacastao.com.br")).toEqual({ page_type: "bio" });
+  expect(resolvePageContext("/bio")).toEqual({ page_type: "bio" });
+  expect(resolvePageContext("/", "priscillacastao.com.br")).toEqual({ page_type: "landing", audience: "iniciante" });
 });

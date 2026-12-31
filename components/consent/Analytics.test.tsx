@@ -116,3 +116,11 @@ it("switches a loaded tag off when the visitor moves to booking", () => {
   view.rerender(<Analytics hostname={HOST} />);
   expect(Reflect.get(window, "ga-disable-G-89NF5VV9NW")).toBe(true);
 });
+
+it("measures bio subdomain root and links privacy notice to the main domain", async () => {
+  render(<Analytics hostname="bio.priscillacastao.com.br" />);
+  const privacyLink = screen.getByRole("link", { name: "Privacidade" });
+  expect(privacyLink).toHaveAttribute("href", "https://priscillacastao.com.br/politica-de-privacidade");
+  await userEvent.click(screen.getByRole("button", { name: "Aceitar" }));
+  expect(screen.getByTestId("ga")).toHaveAttribute("data-src", expect.stringContaining("G-89NF5VV9NW"));
+});
