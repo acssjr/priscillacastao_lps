@@ -1,5 +1,4 @@
-import { DEFAULT_WHATSAPP_PHONE } from "@/lib/whatsapp";
-import { LandingCampaignSchema } from "./schema";
+import { PreviousCampaignSchema } from "./schema";
 
 const heroImage = {
   src: "/images/cutouts/priscilla-castao-ensaio-03-cutout.webp",
@@ -29,7 +28,7 @@ const proofPoster = {
   height: 1672,
 };
 
-export const forroDoZeroCampaign = LandingCampaignSchema.parse({
+export const forroDoZeroCampaign = PreviousCampaignSchema.parse({
   id: "forro-do-zero",
   route: "/",
   meta: {
@@ -206,7 +205,6 @@ export const forroDoZeroCampaign = LandingCampaignSchema.parse({
     cta: "AGENDAR MINHA PRIMEIRA AULA",
   },
   whatsapp: {
-    phone: DEFAULT_WHATSAPP_PHONE,
     messages: {
       general: "Oi, Priscilla! Vim pela página de aulas para iniciantes e quero começar a dançar forró. Gostaria de saber sobre formatos, locais, horários e valores.",
       individual: "Oi, Priscilla! Vim pela página de aulas e quero agendar uma aula particular individual. Estou começando do zero e gostaria de saber sobre locais, horários e valores.",

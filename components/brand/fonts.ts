@@ -1,9 +1,10 @@
 import localFont from "next/font/local";
 
+// Western European characters only: 60% lighter than the complete files in `app/links/fonts`, same drawing.
 export const saans = localFont({
   src: [
-    { path: "../../app/links/fonts/Saans-TRIAL-Regular.woff2", weight: "400" },
-    { path: "../../app/links/fonts/Saans-TRIAL-Medium.woff2", weight: "500" },
+    { path: "./fonts/saans-Regular.woff2", weight: "400" },
+    { path: "./fonts/saans-Medium.woff2", weight: "500" },
   ],
   display: "swap",
 });

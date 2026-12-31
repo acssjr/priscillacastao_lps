@@ -1,5 +1,4 @@
-import { DEFAULT_WHATSAPP_PHONE } from "@/lib/whatsapp";
-import { LandingCampaignSchema } from "./schema";
+import { PreviousCampaignSchema } from "./schema";
 
 const heroImage = {
   src: "/images/cutouts/priscilla-castao-ensaio-03-cutout.webp",
@@ -29,7 +28,7 @@ const rootsPoster = {
   height: 1672,
 };
 
-export const forroRootsCampaign = LandingCampaignSchema.parse({
+export const forroRootsCampaign = PreviousCampaignSchema.parse({
   id: "forro-roots",
   route: "/forro-roots",
   meta: {
@@ -234,7 +233,6 @@ export const forroRootsCampaign = LandingCampaignSchema.parse({
     cta: "AGENDAR AULA DE ROOTS",
   },
   whatsapp: {
-    phone: DEFAULT_WHATSAPP_PHONE,
     messages: {
       general: "Oi, Priscilla! Vi a página de aulas de roots e gostaria de agendar uma aula. Vou te contar minha experiência e quero saber sobre formatos, locais, horários e valores.",
       individual: "Oi, Priscilla! Vi a página de aulas de roots e tenho interesse em uma aula particular individual. Pode me explicar como funciona e informar locais, horários e valores?",

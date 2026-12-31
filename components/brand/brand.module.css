@@ -42,7 +42,7 @@
 .stack { position: relative; }
 .sheet { z-index: 6; margin-top: -32px; border-radius: 32px 32px 0 0; }
 
-.floating { position: fixed; z-index: 40; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); visibility: hidden; transform: translateY(100px); transition: transform .25s var(--spring), visibility .25s; }
+.floating { position: fixed; z-index: 40; right: 16px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--notice-lift, 0px)); visibility: hidden; transform: translateY(100px); transition: transform .25s var(--spring), visibility .25s; }
 .floating[data-shown="true"] { visibility: visible; transform: none; }
 .floating a { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 58px; height: 58px; padding: 0 15px; border-radius: 99px; font-weight: 500; font-size: 16px; text-decoration: none; }
 .floating a:hover { background: rgb(43 23 14 / 80%); }
@@ -55,7 +55,7 @@
   .page { font-size: 20px; }
   .page :where(h2) { font-size: clamp(48px, 5.2vw, 92px); }
   .sheet { margin-top: -48px; border-radius: 48px 48px 0 0; }
-  .floating { right: 28px; bottom: 28px; }
+  .floating { right: 28px; bottom: calc(28px + var(--notice-lift, 0px)); }
   .floating a { padding: 0 22px 0 16px; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {

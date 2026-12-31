@@ -5,7 +5,6 @@ import {
   FALLBACK_BOOKING_SITE_URL,
   FALLBACK_INSTAGRAM_URL,
   FALLBACK_SITE_URL,
-  FALLBACK_WHATSAPP_PHONE,
   buildWhatsAppUrl,
   normalizeInstagramUrl,
   normalizeWhatsAppPhone,
@@ -16,8 +15,8 @@ import {
 
 describe("WhatsApp URL & SSOT configuration resolution", () => {
   it("normalizes the confirmed Brazilian number with or without country prefix", () => {
-    expect(normalizeWhatsAppPhone("+55 (77) 99842-2026")).toBe("5577998422026");
-    expect(normalizeWhatsAppPhone("(77) 99842-2026")).toBe("5577998422026");
+    expect(normalizeWhatsAppPhone("+55 (00) 90000-0000")).toBe("5500900000000");
+    expect(normalizeWhatsAppPhone("(00) 90000-0000")).toBe("5500900000000");
   });
 
   it("resolves default WhatsApp phone from environment variable when valid", () => {
@@ -25,11 +24,9 @@ describe("WhatsApp URL & SSOT configuration resolution", () => {
     expect(resolveDefaultWhatsAppPhone("5571988887777")).toBe("5571988887777");
   });
 
-  it("falls back safely to FALLBACK_WHATSAPP_PHONE when env var is missing or invalid", () => {
-    expect(resolveDefaultWhatsAppPhone(undefined)).toBe(FALLBACK_WHATSAPP_PHONE);
-    expect(resolveDefaultWhatsAppPhone("   ")).toBe(FALLBACK_WHATSAPP_PHONE);
-    expect(resolveDefaultWhatsAppPhone("invalid-phone")).toBe(FALLBACK_WHATSAPP_PHONE);
-    expect(DEFAULT_WHATSAPP_PHONE).toBe("5577998422026");
+  it("invents no number when the variable is missing or wrong", () => {
+    for (const value of ["", "   ", "invalid-phone"]) expect(resolveDefaultWhatsAppPhone(value)).toBe("");
+    expect(DEFAULT_WHATSAPP_PHONE).toBe("5500900000000");
   });
 
   it("resolves and validates Instagram URL with safe fallback", () => {
@@ -50,7 +47,7 @@ describe("WhatsApp URL & SSOT configuration resolution", () => {
 
   it("encodes a visible editable message", () => {
     expect(buildWhatsAppUrl(DEFAULT_WHATSAPP_PHONE, "Oi, Priscilla! Quero uma aula individual.")).toBe(
-      "https://wa.me/5577998422026?text=Oi%2C%20Priscilla!%20Quero%20uma%20aula%20individual.",
+      "https://wa.me/5500900000000?text=Oi%2C%20Priscilla!%20Quero%20uma%20aula%20individual.",
     );
   });
 

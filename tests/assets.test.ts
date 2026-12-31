@@ -5,6 +5,8 @@ const assets = [
   "public/brand/priscilla-castao-logo.svg",
   "public/brand/priscilla-castao-mark.svg",
   "public/brand/priscilla-castao-mark.webp",
+  "public/brand/credito/antonio-junior.svg",
+  "public/brand/credito/verified.svg",
   "public/images/priscilla-castao-ensaio-01.webp",
   "public/images/priscilla-castao-ensaio-02.webp",
   "public/images/priscilla-castao-ensaio-03.webp",

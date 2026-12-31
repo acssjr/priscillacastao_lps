@@ -18,8 +18,10 @@ Propriedade GA4 `G-89NF5VV9NW`. Só mede em produção, nas páginas públicas e
 | `select_item` | toque no botão daquele cartão | `items`, `item_list_id`, `offer` |
 | `bio_link_click` | toque em um link de `/links` | `link_id`: catálogo, `comecar`, `ja_danca`, `roots`, trajetória e Instagram |
 | `section_view` | seção com `id` fica 1 s no meio da tela | `section` |
-| `detail_open` | abre uma dúvida do catálogo (a primeira nasce aberta e só conta se for reaberta) | `detail`, sempre `duvida-*` |
-| `faq_open` | abre uma dúvida | `question` |
+| `detail_open` | abre uma dúvida do catálogo (a primeira nasce aberta e só conta se for reaberta) ou toca em uma das quatro frases das landings | `detail`: `duvida-*` no catálogo, `objecao-1` a `objecao-4` nas landings |
+| `faq_open` | abre uma dúvida das landings | `question` |
+
+Nas landings, o botão dentro da resposta de cada frase usa `placement` `doubt_1` a `doubt_4`: assim dá para comparar qual frase as pessoas tocam (`detail_open`) e qual vira conversa (`whatsapp_click`). As frases são diferentes em cada página, então leia sempre junto com `audience`.
 
 Em todos os eventos do site vão também `page_type` (`landing`, `bio`, `catalogo`) e, nas landings, `audience` (`iniciante`, `ja_danca`, `roots`).
 

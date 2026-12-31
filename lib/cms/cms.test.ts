@@ -45,12 +45,11 @@ describe("CMS real persistence and authorization", () => {
     const { GET } = await import("@/app/api/admin/route");
     const original = await (await GET()).json();
     const values = structuredClone(original.draft);
-    values["forro-do-zero"].faq.title = "Dúvidas editadas pelo painel";
-    values["forro-do-zero"].whatsapp.phone = "5571999999999";
+    values["forro-do-zero"].questions.title = "Dúvidas editadas pelo painel";
     const saved = await (await request({ action:"save", revision:original.revision, values })).json();
-    expect(saved.published["forro-do-zero"].faq.title).toBe(original.published["forro-do-zero"].faq.title);
+    expect(saved.published["forro-do-zero"].questions.title).toBe(original.published["forro-do-zero"].questions.title);
     const published = await (await request({ action:"publish", revision:saved.revision, values })).json();
-    expect(published.published["forro-do-zero"].faq.title).toBe("Dúvidas editadas pelo painel");
+    expect(published.published["forro-do-zero"].questions.title).toBe("Dúvidas editadas pelo painel");
     expect(published.published["forro-evolucao"]).toEqual(original.published["forro-evolucao"]);
     expect(published.history).toHaveLength(1);
     const restored = await (await request({ action:"restore", revision:published.revision, id:published.history[0].id })).json();
@@ -61,10 +60,10 @@ describe("CMS real persistence and authorization", () => {
     await activate();
     const { readState } = await import("./store");
     const initial = await readState(), values = structuredClone(initial.draft);
-    values["forro-roots"].faq.title = "Novo título do roots";
+    values["forro-roots"].questions.title = "Novo título do roots";
     expect((await request({ action:"save", revision:initial.contentRevision, values })).status).toBe(200);
     expect((await request({ action:"publish", revision:initial.contentRevision, values:initial.draft })).status).toBe(400);
-    expect((await readState()).draft["forro-roots"].faq.title).toBe("Novo título do roots");
+    expect((await readState()).draft["forro-roots"].questions.title).toBe("Novo título do roots");
   });
   it("rejects structural changes, external image URLs and nonexistent uploads", async () => {
     await activate();
@@ -72,17 +71,17 @@ describe("CMS real persistence and authorization", () => {
     for (const field of ["route","image","media"]) {
       const values = structuredClone(defaults);
       if (field === "route") values["forro-do-zero"].route = "/wrong";
-      else values["forro-do-zero"].hero.image.src = field === "image" ? "//untrusted.example/image.webp" : "/api/media/00000000-0000-4000-8000-000000000000";
+      else values["forro-do-zero"].opening.image.src = field === "image" ? "//untrusted.example/image.webp" : "/api/media/00000000-0000-4000-8000-000000000000";
       expect((await request({ action:"save", revision:0, values })).status).toBe(400);
     }
   });
   it("allows FAQ growth and reordering while rejecting empty answers", async () => {
     const { defaults, validateContent } = await import("./catalog");
     const values = structuredClone(defaults);
-    values["forro-do-zero"].faq.items.push({ question:"Como remarcar uma aula?", answer:"Entre em contato para combinar uma nova data." });
-    values["forro-do-zero"].faq.items.reverse();
-    expect(validateContent(values)["forro-do-zero"].faq.items[0].question).toBe("Como remarcar uma aula?");
-    values["forro-do-zero"].faq.items[0].answer = "";
+    values["forro-do-zero"].questions.items.push({ question:"Como remarcar uma aula?", answer:"Entre em contato para combinar uma nova data." });
+    values["forro-do-zero"].questions.items.reverse();
+    expect(validateContent(values)["forro-do-zero"].questions.items[0].question).toBe("Como remarcar uma aula?");
+    values["forro-do-zero"].questions.items[0].answer = "";
     expect(() => validateContent(values)).toThrow();
   });
   it("invalidates signed sessions after logout and password changes", async () => {
@@ -120,6 +119,49 @@ describe("CMS real persistence and authorization", () => {
     expect((await userRequest({ action:"access", id:editor.id, active:false })).status).toBe(200);
     jar.set(COOKIE,editorToken);
     expect(await (await import("./auth")).currentUser()).toBeNull();
+  });
+  it("opens content saved before the new pages, shows the new text and keeps what was saved", async () => {
+    const { writeFile, readFile, mkdir } = await import("node:fs/promises");
+    const { pageBlocks } = await import("@/content/landing-pages/page-content");
+    const { defaults } = await import("./catalog");
+    const { readState } = await import("./store");
+    const old = Object.fromEntries(Object.entries(structuredClone(defaults)).map(([id, campaign]) => [id, Object.fromEntries(Object.entries(campaign).filter(([key]) => !(pageBlocks as string[]).includes(key)))])) as unknown as Record<string, { hero: { title: string }; whatsapp: { phone: string } }>;
+    old["forro-do-zero"].hero.title = "Título antigo, forró do zero";
+    old["forro-do-zero"].whatsapp.phone = "5571999999999";
+    const file = path.join(directory, "state.json");
+    await mkdir(directory, { recursive: true });
+    await writeFile(file, JSON.stringify({ revision: 7, contentRevision: 7, draft: old, published: old, publishedAt: null, history: [], media: [], users: [], attempts: {} }));
+
+    const { publishedCampaign } = await import("./public");
+    const live = await publishedCampaign("forro-do-zero");
+    expect(live.opening).toEqual(defaults["forro-do-zero"].opening);
+    // The phone of an old version is not a source any more.
+    expect(JSON.stringify(live)).not.toContain("5571999999999");
+
+    await activate();
+    const state = await readState();
+    const values = structuredClone(state.draft);
+    values["forro-do-zero"].opening.title = "Título novo";
+    expect((await request({ action: "save", revision: state.contentRevision, values })).status).toBe(200);
+    const disk = JSON.parse(await readFile(file, "utf8")).draft["forro-do-zero"];
+    expect(disk.hero.title).toBe("Título antigo, forró do zero");
+    expect(disk.opening.title).toBe("Título novo");
+    expect(JSON.stringify(disk)).not.toContain("5571999999999");
+    // Untouched blocks are not frozen: a later correction in the code still reaches the page.
+    expect(disk.questions).toBeUndefined();
+  });
+  it("recovers an old version without bringing back its phone and Instagram", async () => {
+    await activate();
+    const { mutateState, readState } = await import("./store");
+    const { defaults } = await import("./catalog");
+    const old = structuredClone(defaults) as unknown as Record<string, { instagram?: string; whatsapp: { phone?: string }; questions: { title: string } }>;
+    for (const campaign of Object.values(old)) { campaign.whatsapp.phone = "5571999999999"; campaign.instagram = "https://www.instagram.com/perfil_antigo/"; campaign.questions.title = "Dúvidas de antes"; }
+    await mutateState(state => { state.history.unshift({ id: "old", date: new Date().toISOString(), label: "Antiga", values: old as unknown as typeof defaults }); });
+    const response = await request({ action: "restore", revision: (await readState()).contentRevision, id: "old" });
+    expect(response.status).toBe(200);
+    const { draft } = await response.json();
+    expect(draft["forro-roots"].questions.title).toBe("Dúvidas de antes");
+    expect(JSON.stringify(draft)).not.toMatch(/5571999999999|perfil_antigo/);
   });
   it("keeps public defaults available without a production database", async () => {
     vi.stubEnv("NODE_ENV","production");

@@ -24,7 +24,7 @@ export type Offer = OfferKey | CatalogItemId | "ajuda-para-escolher" | "a-defini
 export type TrackingEvent =
   | {
       name: "whatsapp_click";
-      placement: "header" | "mobile_menu" | "hero" | "proof" | "format" | "format_alternative" | "sticky" | "closing" | "footer" | "catalog_item" | "catalog_help" | "catalog_question" | "bio_card";
+      placement: "header" | "mobile_menu" | "hero" | `doubt_${1 | 2 | 3 | 4}` | "proof" | "format" | "format_alternative" | "sticky" | "closing" | "footer" | "catalog_item" | "catalog_help" | "catalog_question" | "bio_card";
       offer: Offer;
       offer_price?: number;
     }

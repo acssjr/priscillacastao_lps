@@ -1,4 +1,3 @@
-export const FALLBACK_WHATSAPP_PHONE = "5577998422026";
 export const FALLBACK_INSTAGRAM_URL = "https://www.instagram.com/priscillacastao_danca/";
 export const FALLBACK_SITE_URL = "http://localhost:3000";
 export const FALLBACK_BOOKING_SITE_URL = "https://agendamento-priscilla.vercel.app";
@@ -12,16 +11,14 @@ export function normalizeWhatsAppPhone(value: string): string {
   return withCountry;
 }
 
+/** The number of the hosting variable, or "" when it is missing or wrong. A production build stops in that case (next.config.ts). */
 export function resolveDefaultWhatsAppPhone(
   envValue: string | undefined = process.env.NEXT_PUBLIC_WHATSAPP_PHONE,
 ): string {
-  if (!envValue || !envValue.trim()) {
-    return FALLBACK_WHATSAPP_PHONE;
-  }
   try {
-    return normalizeWhatsAppPhone(envValue);
+    return normalizeWhatsAppPhone(envValue || "");
   } catch {
-    return FALLBACK_WHATSAPP_PHONE;
+    return "";
   }
 }
 
@@ -63,10 +60,8 @@ export function resolveSiteUrl(
 }
 
 /**
- * Single Source of Truth (SSOT) defaults with 3-tier priority hierarchy:
- * 1. Database runtime configuration (Admin Panel: priscilla_booking_settings / priscilla_cms)
- * 2. Environment variables (NEXT_PUBLIC_WHATSAPP_PHONE, NEXT_PUBLIC_INSTAGRAM_URL, NEXT_PUBLIC_SITE_URL)
- * 3. Safe repository fallbacks
+ * Where the contact comes from: the booking settings of the panel, always read with `getBookingSettings`.
+ * The values below only stand in while nothing is saved there or the database does not answer. No phone number lives in the code.
  */
 export const DEFAULT_WHATSAPP_PHONE = resolveDefaultWhatsAppPhone();
 export const DEFAULT_INSTAGRAM_URL = resolveDefaultInstagramUrl();

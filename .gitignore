@@ -10,6 +10,7 @@ test-results/
 .lighthouseci/
 .env*
 !.env.example
+!.env.development
 .venv/
 tools/
 references/repos/

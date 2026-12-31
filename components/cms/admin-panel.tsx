@@ -8,8 +8,7 @@ import { campaignIds, campaignNames, defaults, sections, editableKeys, validateC
 import type { CampaignId } from "@/content/landing-pages/registry";
 import type { Snapshot } from "@/lib/cms/snapshot";
 import { setAt, type FieldPath } from "./section-editor";
-import { changeText } from "@/lib/cms/editor-structure";
-import { VisualEditor } from "./visual-editor";
+import { VisualEditor, type PanelContact } from "./visual-editor";
 import { AdminSidebar, useAdminSidebar } from "./admin-sidebar";
 import { AccessLoading } from "./access-loading";
 import { PublicationDialog, type PublicationReceipt } from "./publication-dialog";
@@ -26,7 +25,7 @@ function changedSections(values: ContentValues, published: ContentValues) {
   return campaignIds.flatMap(id => sections.filter(section => editableKeys(section.id).some(key => !equal(values[id][key as keyof typeof values[typeof id]], published[id][key as keyof typeof published[typeof id]]))).map(section => ({ id: id + section.id, campaign: campaignNames[id], section: section.title })));
 }
 
-export function AdminPanel({ mode, initial }: { mode: Mode; initial?: Snapshot }) {
+export function AdminPanel({ mode, initial, contact }: { mode: Mode; initial?: Snapshot; contact?: PanelContact }) {
   const router = useRouter();
   const { shell, compact, toggle } = useAdminSidebar();
   const [accessStage,setAccessStage] = useState<"authenticating" | "opening" | null>(null);
@@ -34,7 +33,7 @@ export function AdminPanel({ mode, initial }: { mode: Mode; initial?: Snapshot }
   const [snapshot, setSnapshot] = useState(initial);
   const [values, setValues] = useState<ContentValues>(initial?.draft || defaults);
   const [campaignId, setCampaignId] = useState<CampaignId>("forro-do-zero");
-  const [sectionId, setSectionId] = useState("hero");
+  const [sectionId, setSectionId] = useState("opening");
   const [view, setView] = useState<View>("editor");
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
@@ -73,7 +72,7 @@ export function AdminPanel({ mode, initial }: { mode: Mode; initial?: Snapshot }
   function edit(next: ContentValues) {
     setPast(list => [...list.slice(-29), values]); setFuture([]); setValues(next); setNotice(""); setError("");
   }
-  function update(path: FieldPath, value: unknown) { edit({ ...values, [campaignId]: typeof value === "string" ? changeText(values[campaignId], path, value) : setAt(values[campaignId], path, value) }); }
+  function update(path: FieldPath, value: unknown) { edit({ ...values, [campaignId]: setAt(values[campaignId], path, value) }); }
   function undo() {
     if (!past.length) return;
     setFuture(list => [values, ...list]); setValues(past.at(-1)!); setPast(list => list.slice(0, -1));
@@ -172,7 +171,7 @@ export function AdminPanel({ mode, initial }: { mode: Mode; initial?: Snapshot }
       <main id="conteudo" className={`${styles.main} ${view === "editor" ? styles.visualMain : ""}`}>
         <div className={styles.feedback} aria-live="polite">{!imagePath && notice && <p className={styles.success} role="status">{notice}</p>}{!imagePath && !confirmation && error && <p className={styles.error} role="alert">{error}</p>}</div>
         {/* Keep the preview document and editing controls alive between menu views. */}
-        <div hidden={view !== "editor"}><VisualEditor campaignId={campaignId} campaign={values[campaignId]} section={sectionId} onCampaign={setCampaignId} onSection={setSectionId} onChange={update} onChoose={setImagePath} onSave={save} onUndo={undo} onRedo={redo} canUndo={past.length > 0} canRedo={future.length > 0} busy={busy} dirty={dirty} /></div>
+        <div hidden={view !== "editor"}><VisualEditor contact={contact} campaignId={campaignId} campaign={values[campaignId]} section={sectionId} onCampaign={setCampaignId} onSection={setSectionId} onChange={update} onChoose={setImagePath} onSave={save} onUndo={undo} onRedo={redo} canUndo={past.length > 0} canRedo={future.length > 0} busy={busy} dirty={dirty} /></div>
         {view === "overview" && <section className={styles.overview}><h1>Seu site, nas suas mãos.</h1><p>Edite diretamente na página ou use os controles da seção. Suas alterações só chegam aos visitantes quando você publica.</p><div className={styles.overviewState}><h2>{dirty ? "Há alterações por salvar" : savedPending ? "Seu rascunho está salvo" : "Tudo publicado"}</h2><p>Última publicação: {date(snapshot.publishedAt)}</p><p>{snapshot.storage === "local" ? "Você está no ambiente local." : "As publicações atualizam o site público."}</p><button disabled={busy || !dirty} onClick={save}>Salvar rascunho</button><button disabled={busy || (!dirty && !savedPending)} onClick={() => setConfirmation("discard")}>Descartar rascunho</button></div><h2>Suas três páginas</h2><ul className={styles.pageList}>{campaignIds.map(id => <li key={id}><div><strong>{campaignNames[id]}</strong><p>{changedSections(values,snapshot.published).filter(change => change.campaign === campaignNames[id]).length} seções com alterações pendentes</p></div><button onClick={() => { setCampaignId(id); navigate("editor"); }}>Editar no site</button><Link href={values[id].route} target="_blank">Abrir página</Link></li>)}</ul><button onClick={() => { const url = URL.createObjectURL(new Blob([JSON.stringify({exportedAt:new Date().toISOString(),values},null,2)],{type:"application/json"})); const link = document.createElement("a"); link.href=url; link.download="priscilla-conteudo.json"; link.click(); URL.revokeObjectURL(url); }}>Baixar cópia do conteúdo</button></section>}
         {view === "media" && <><h1>Biblioteca de imagens</h1><MediaLibrary media={snapshot.media} busy={busy} onUpload={upload} /></>}
         {view === "history" && <><h1>Histórico de publicações</h1><p>Cada publicação guarda o conteúdo anterior das três páginas. Recupere uma versão como rascunho e confira antes de publicar.</p><p>Última publicação: {date(snapshot.publishedAt)}</p>{!snapshot.history.length ? <p className={styles.empty}>As versões anteriores aparecerão aqui após a primeira publicação.</p> : <ul className={styles.history}>{snapshot.history.map(version => <li key={version.id}><div><strong>{version.label}</strong><p>Conteúdo anterior à publicação de {date(version.date)}</p></div><button disabled={busy} onClick={() => setConfirmation({ restore: version.id })}>Recuperar como rascunho</button></li>)}</ul>}
@@ -190,7 +189,7 @@ export function AdminPanel({ mode, initial }: { mode: Mode; initial?: Snapshot }
     {preview && <Modal title={"Prévia · " + campaignNames[campaignId]} wide onClose={() => setPreview(false)}><div className={styles.previewTools}><div><button aria-pressed={device === "desktop"} onClick={() => setDevice("desktop")}>Computador</button><button aria-pressed={device === "mobile"} onClick={() => setDevice("mobile")}>Celular</button></div><span>Prévia das alterações ainda não publicadas. Links externos desativados.</span></div><div className={styles.previewStage}><iframe ref={frame} className={device === "mobile" ? styles.mobileFrame : styles.desktopFrame} title={"Prévia de " + campaignNames[campaignId]} src={"/admin/preview?campaign=" + campaignId} /></div></Modal>}
     {(confirmation === "publish" || receipt) && <PublicationDialog stage={receipt ? "success" : busy ? "publishing" : "confirm"} receipt={receipt} groups={campaignIds.map(id => ({name:campaignNames[id],count:changes.filter(change => change.campaign === campaignNames[id]).length})).filter(group => group.count > 0)} local={snapshot.storage === "local"} error={error} onPublish={confirm} onClose={() => { if (!busy) { setConfirmation(null); setReceipt(null); } }} />}
     {confirmation && confirmation !== "publish" && <Modal title={confirmation === "reset" ? "Restaurar esta seção?" : confirmation === "discard" ? "Descartar o rascunho?" : "Recuperar versão anterior?"} onClose={() => !busy && setConfirmation(null)}>
-      <p>{confirmation === "reset" ? "Os campos desta seção voltarão ao conteúdo original. Você poderá desfazer antes de salvar." : confirmation === "discard" ? "As alterações salvas e não salvas serão substituídas pelo conteúdo publicado nas três páginas." : "O conteúdo das três páginas será recuperado como rascunho. O site só mudará quando você publicar."}</p>
+      <p>{confirmation === "reset" ? "Os campos desta seção voltarão ao conteúdo original. Você poderá desfazer antes de salvar." : confirmation === "discard" ? "As alterações salvas e não salvas serão substituídas pelo conteúdo publicado nas três páginas." : "O conteúdo das três páginas será recuperado como rascunho e substituirá o rascunho atual, que não fica no histórico. O site só mudará quando você publicar."}</p>
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <div className={styles.dialogActions}><button disabled={busy} onClick={() => setConfirmation(null)}>Cancelar</button><button className={styles.primary} disabled={busy} onClick={confirm}>{busy ? "Aguarde…" : confirmation === "reset" ? "Restaurar seção" : confirmation === "discard" ? "Descartar rascunho" : "Recuperar rascunho"}</button></div>
     </Modal>}

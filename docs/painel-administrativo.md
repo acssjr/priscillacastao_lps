@@ -6,7 +6,7 @@ O painel controla Forró do zero, Evolua no forró e Forró roots. A tela inicia
 
 1. Escolha a página em edição e a visualização Computador ou Celular. Zoom permite ajustar à tela ou usar o tamanho real.
 2. Clique em um texto no site e escreva ali mesmo. O campo correspondente aparece em Você selecionou. Também é possível escrever nesse campo; o site acompanha a alteração. A edição preserva maiúsculas/minúsculas e quebras de linha do conteúdo, aceita apenas texto ao colar e mantém o cursor durante a sincronização.
-3. Use Parte do site para escolher/localizar uma seção. Mensagem principal, botões, listas e fotos têm grupos próprios. Textos, contato, configurações para busca e rótulos não visíveis também podem ser alterados nos controles.
+3. Use Parte do site para escolher/localizar uma seção. Mensagem principal, botões, listas e fotos têm grupos próprios. Textos, configurações para busca e rótulos não visíveis também podem ser alterados nos controles.
 4. Use Alterar foto sobre a imagem ou Trocar imagem no controle para escolher uma original ou enviar uma nova. Arraste o ponto de foco, use as setas do teclado ou os presets para ajustar o enquadramento; confira também no celular. Descreva a foto no campo de descrição acessível.
 5. Perguntas e pilares ficam abertos enquanto você edita seus textos. Testar navegação desativa a edição e permite experimentar os acordéons, carrosséis e menu. Os links externos permanecem bloqueados no canvas.
 6. Desfazer/Refazer recuperam alterações desta sessão. Restaurar em um campo recupera seu conteúdo original. Salvar rascunho guarda as alterações para continuar depois.
@@ -16,12 +16,17 @@ Histórico guarda as últimas 30 versões anteriores. Recuperar uma versão subs
 Usuários permite criar editores ou administradores, trocar permissões, redefinir senhas e revogar acessos. O último administrador ativo é protegido.
 Minha conta permite alterar a própria senha; isso invalida outras sessões. Não há recuperação por e-mail configurada: outro administrador pode redefinir a senha.
 
+## WhatsApp, Instagram e preços
+O número do WhatsApp, o Instagram e os preços ficam em um lugar só: Agenda de aulas > Mensagens e página (/admin/agendamentos). Ao salvar, as landings, /links, /catalogo, /agendar, a política de privacidade e as mensagens passam a usar o novo valor. O editor das landings mostra o contato em uso, mas não o altera. Versões antigas do histórico continuam abrindo e não trazem de volta um número antigo.
+O PDF `public/materiais/catalogo-de-aulas-priscilla-castao.pdf` é um arquivo fixo e tem o número escrito nele. Se o número mudar, refaça o PDF.
+No código, todas as páginas leem o contato por `getBookingSettings()` em `lib/scheduling-service.ts`. Não escreva o número em outro arquivo: um teste procura por isso.
+
 ## Desenvolvimento
 Execute npm run admin:prepare para configurar o segredo de sessão. Abra /admin uma vez para inicializar o armazenamento e execute npm run admin:create. A conta admin é criada com senha aleatória, entregue em .cms/admin-local.txt. Uma conta admin existente é preservada; o comando não redefine sua senha.
 .cms guarda conteúdo e imagens localmente e está fora do Git. Não copie os dados de Iasmin ou suas variáveis para este projeto.
 
 ## Produção
-Configure DATABASE_URL apontando para um banco Neon dedicado a este projeto, ADMIN_SESSION_SECRET com pelo menos 32 caracteres. Após inicializar o armazenamento, execute npm run admin:create no ambiente técnico com DATABASE_URL do projeto para cadastrar o primeiro administrador. A senha inicial fica no arquivo privado .cms/admin-producao.txt e pode ser alterada em Minha conta.
+Configure DATABASE_URL apontando para um banco Neon dedicado a este projeto, ADMIN_SESSION_SECRET com pelo menos 32 caracteres e NEXT_PUBLIC_WHATSAPP_PHONE com o WhatsApp de Priscilla (55, DDD e número). Esse número é usado enquanto nada foi salvo no painel ou se o banco falhar; sem ele, a publicação é interrompida com um aviso. Após inicializar o armazenamento, execute npm run admin:create no ambiente técnico com DATABASE_URL do projeto para cadastrar o primeiro administrador. A senha inicial fica no arquivo privado .cms/admin-producao.txt e pode ser alterada em Minha conta.
 O CMS cria as tabelas priscilla_cms e priscilla_media no primeiro acesso; use uma credencial autorizada a criar essas tabelas. Conteúdo e imagens persistem no banco e não dependem do disco temporário da hospedagem.
 O modo local é bloqueado em produção. Quando o armazenamento não está configurado, o site mantém o conteúdo original e o painel informa indisponibilidade.
 Altere variáveis apenas na configuração privada da hospedagem. Não versione segredos. A publicação pelo painel altera o conteúdo sem novo deploy.

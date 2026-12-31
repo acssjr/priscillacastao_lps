@@ -1,9 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 'use client'
+import { Credit } from '@/components/credit/Credit'
 import Link from 'next/link'
 import { Entrance } from '@/app/links/Entrance'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { profileLinks } from '@/content/profile-links'
 import {
   DEFAULT_BOOKING_SETTINGS,
   buildBookingWhatsAppUrl,
@@ -34,9 +34,9 @@ function Icon({ name }: { name: 'pin' | 'clock' | 'arrow' | 'back' | 'check' }) 
   const path = { pin: <><path d="M19 10c0 5-7 10-7 10S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></>, clock: <><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></>, arrow: <path d="M4 12h15m-6-6 6 6-6 6"/>, back: <path d="M20 12H5m6-6-6 6 6 6"/>, check: <path d="m5 12 4.5 4.5L19 7"/> }
   return <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{path[name]}</svg>
 }
-export default function Booking() {
+export default function Booking({ initial = DEFAULT_BOOKING_SETTINGS }: { initial?: BookingSettings }) {
   const [slots, setSlots] = useState<Slot[]>([]), [date, setDate] = useState(initialDate), [selected, setSelected] = useState(''), [step, setStep] = useState<'date'|'time'|'form'|'done'>('date'), [error, setError] = useState(''), [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [month, setMonth] = useState('2026-11'), [name, setName] = useState(''), [phone, setPhone] = useState(''), [direction, setDirection] = useState<'forward'|'back'>('forward')
-  const [settings, setSettings] = useState<BookingSettings>(DEFAULT_BOOKING_SETTINGS)
+  const [settings, setSettings] = useState<BookingSettings>(initial)
   const stepRef = useRef<HTMLDivElement>(null)
   const transitioning = useRef(false)
   const focusNext = useRef(false)
@@ -194,5 +194,5 @@ export default function Booking() {
         </>
         )}
       </section>
-    </div><footer className={styles.footer} aria-label="Rodapé"><button type="button" className={`${styles.footerBrand} ${styles.brandButton}`} onClick={restart} disabled={navigationLocked} aria-label="Priscilla Castão — início do agendamento"><img src="/brand/priscilla-castao-logo.svg" alt="" /></button><nav aria-label="Links do rodapé"><a className={styles.instagramLink} href={profileLinks.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram da Priscilla Castão"><img src="/brand/instagram.svg" alt="" /></a><Link href="/politica-de-privacidade">Política de privacidade</Link></nav></footer></div></main>
+    </div><footer className={styles.footer} aria-label="Rodapé"><button type="button" className={`${styles.footerBrand} ${styles.brandButton}`} onClick={restart} disabled={navigationLocked} aria-label="Priscilla Castão — início do agendamento"><img src="/brand/priscilla-castao-logo.svg" alt="" /></button><nav aria-label="Links do rodapé"><a className={styles.instagramLink} href={settings.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram da Priscilla Castão"><img src="/brand/instagram.svg" alt="" /></a><Link href="/politica-de-privacidade">Política de privacidade</Link></nav><Credit /></footer></div></main>
 }

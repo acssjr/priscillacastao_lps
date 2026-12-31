@@ -193,7 +193,7 @@ A paleta combina marrons e terracotas profundos com neutros quentes; o frontmatt
 **Display Font:** Plus Jakarta Sans, com fallback sans-serif.
 **Body Font:** Plus Jakarta Sans, com fallback sans-serif.
 
-**Character:** títulos pesados e compactos na landing; leitura regular, rótulos semibold e orientação mais discreta no painel. Newsreader é carregada pelo layout, mas não tem aplicação comprovada nas superfícies examinadas; não é prescrita como voz do painel.
+**Character:** títulos pesados e compactos na landing; leitura regular, rótulos semibold e orientação mais discreta no painel. As três landings, `/links` e `/catalogo` usam Saans (`components/brand/fonts.ts`).
 
 ### Hierarchy
 - **Display:** título principal da landing; o tamanho do frontmatter descreve a base móvel. O código amplia o título em 30rem e 52rem.
@@ -270,7 +270,6 @@ Fotos mantêm o material existente. O enquadramento usa prévia com proporção 
 ### Don't:
 - **Don't** substituir a identidade da landing para acomodar o painel.
 - **Don't** promover detalhes decorativos isolados a tokens globais.
-- **Don't** tratar Newsreader carregada como evidência de aplicação no painel.
 - **Don't** copiar eyebrows existentes para novas superfícies: aparecem na landing, mas não são canonizados como padrão reutilizável.
 - **Don't** substituir o canvas por uma área principal de formulários ou acrescentar Edição avançada às três campanhas.
 

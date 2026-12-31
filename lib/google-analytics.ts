@@ -1,6 +1,7 @@
 // Public identifiers: both end up in the page HTML.
 export const GA_MEASUREMENT_ID = "G-89NF5VV9NW";
-export const SEARCH_CONSOLE_TOKEN = "7fSC16SAZz54N-cA3Kv69TIKTfoeiWNBh8JIwXMj_-c";
+/** One code per address in Search Console: the vercel.app one and priscillacastao.com.br. */
+export const SEARCH_CONSOLE_TOKENS = ["7fSC16SAZz54N-cA3Kv69TIKTfoeiWNBh8JIwXMj_-c", "i9pIDt7pYmxvAFHADsjVu8k8e_PDxU5xMuh_TyygOs4"];
 
 // Previews, localhost and tests must not send data to the property.
 const PRODUCTION_HOSTS = new Set(["priscillacastao.com.br", "priscillacastao-lps.vercel.app"]);

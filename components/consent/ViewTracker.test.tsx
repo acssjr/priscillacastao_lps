@@ -57,6 +57,14 @@ it("reports a catalog detail only when it opens", () => {
   expect(window.dataLayer).toEqual([expect.objectContaining({ event: "detail_open", detail: "aula-dupla" })]);
 });
 
+it("reports a landing question with its text when it opens", () => {
+  render(<main><details data-track-question="Preciso levar um par?" data-testid="q" /><ViewTracker pathname="/" /></main>);
+  const details = screen.getByTestId<HTMLDetailsElement>("q");
+  details.open = true;
+  fireEvent(details, new Event("toggle"));
+  expect(window.dataLayer).toEqual([expect.objectContaining({ event: "faq_open", question: "Preciso levar um par?" })]);
+});
+
 it("ignores a detail that is born open until someone reopens it", () => {
   render(<main><details open data-track-detail="duvida-par" data-testid="d" /><ViewTracker pathname="/catalogo" /></main>);
   const details = screen.getByTestId<HTMLDetailsElement>("d");

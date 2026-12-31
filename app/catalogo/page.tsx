@@ -1,3 +1,4 @@
+import { Credit } from "@/components/credit/Credit";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,12 +13,14 @@ import { FeedbackLink } from "@/components/navigation/FeedbackLink";
 import { buildCatalogContact, catalogHelp, catalogQuestion, contactTracking } from "@/content/catalog-contact";
 import { catalogQuestions, groupShare, lessonSteps, themeCourses } from "@/content/catalog-page";
 import { parsePrice, shortPrice, type CatalogItemId, type TrackingEvent } from "@/lib/analytics";
-import { resolvePublicContact } from "@/lib/cms/public";
+import { getBookingSettings } from "@/lib/scheduling-service";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import styles from "./catalog.module.css";
 
 const description = "Aulas particulares de forró em Salvador: individual, em dupla e em grupo. Veja os valores e os cursos de Priscilla Castão.";
 
+// Redone when something is saved in the panel (refreshSite). The hour only covers what changes outside of it.
+export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Aulas e valores | Priscilla Castão",
   description,
@@ -39,7 +42,7 @@ function Contact({ phone, label, message, tracking }: { phone: string; label: st
 }
 
 export default async function CatalogPage() {
-  const { catalogPrices: prices, whatsappPhone: phone } = await resolvePublicContact();
+  const { catalogPrices: prices, whatsappPhone: phone } = await getBookingSettings({ readyMade: true });
   const option = (id: CatalogItemId) => buildCatalogContact(id, prices);
   const items = (...ids: CatalogItemId[]) => JSON.stringify(ids.map((id) => option(id).item));
   const contact = (id: CatalogItemId) => {
@@ -156,6 +159,7 @@ export default async function CatalogPage() {
           <img src="/brand/logo-professora-horizontal.svg" width={1887} height={382} alt="Priscilla Castão, professora de forró" loading="lazy" />
           <nav aria-label="Outras páginas"><Link href="/links">Meus links</Link><Link href="/">Começar do zero</Link><Link href="/evolua-no-forro">Já danço forró</Link><Link href="/forro-roots">Forró roots</Link><Link href="/politica-de-privacidade">Privacidade</Link></nav>
           <p>Forró universitário, roots e dança híbrida em Salvador.</p>
+          <Credit linked />
         </footer>
       </section>
     </div>

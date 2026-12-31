@@ -1,0 +1,158 @@
+/* Official author credit strip adapted to the site palette and sans-serif font. */
+.credit {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--credit-border);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--credit-muted);
+}
+
+.dark {
+  --credit-muted: #f5ead9;
+  --credit-strong: #ffffff;
+  --credit-border: rgb(250 245 236 / 20%);
+  --credit-divider: rgb(250 245 236 / 45%);
+}
+
+.light {
+  --credit-muted: #5c3b2b;
+  --credit-strong: #2b170e;
+  --credit-border: rgb(69 41 28 / 16%);
+  --credit-divider: rgb(69 41 28 / 32%);
+}
+
+.credit .lead {
+  padding: 0;
+  color: var(--credit-muted);
+}
+
+.credit .signature {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+
+.credit a.signature {
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transition: opacity .15s;
+}
+
+.credit .logo {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 24px;
+  max-width: none;
+}
+
+.dark .logo {
+  filter: brightness(0) invert(1);
+}
+
+.light .logo {
+  filter: brightness(0) saturate(100%) invert(12%) sepia(30%) saturate(900%) hue-rotate(335deg) brightness(90%) contrast(96%);
+}
+
+.credit .name {
+  padding: 0;
+  color: var(--credit-strong);
+  font-weight: 600;
+  font-synthesis-weight: none;
+}
+
+.credit .divider {
+  display: block;
+  flex: none;
+  width: 1px;
+  height: 14px;
+  padding: 0;
+  background: var(--credit-divider);
+}
+
+.credit .role {
+  padding: 0;
+  color: var(--credit-muted);
+}
+
+.credit .badge {
+  display: block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  max-width: none;
+}
+
+@media (hover: hover) {
+  .credit a.signature:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.credit a.signature:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.credit a.signature:focus-visible .name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 559px) {
+  .credit .lead {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 379px) {
+  .credit {
+    font-size: 12px;
+    gap: 3px 6px;
+  }
+
+  .credit .signature {
+    gap: 5px;
+  }
+
+  .credit .logo {
+    height: 19px;
+  }
+
+  .credit .divider {
+    height: 12px;
+  }
+
+  .credit .badge {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+@media (max-width: 319px) {
+  .credit .signature {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}

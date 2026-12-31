@@ -1,0 +1,6 @@
+.missing { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 100svh; padding-block: 28px; background: linear-gradient(var(--night), var(--clay)); color: var(--paper); }
+.missing > img { width: min(320px, 100%); height: auto; }
+.missing h1 { max-width: 9em; font-size: clamp(48px, 9vw, 128px); }
+.missing p { margin-top: 24px; }
+.missing nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 32px; }
+.missing nav a:last-child { padding-block: 10px; text-underline-offset: 4px; }

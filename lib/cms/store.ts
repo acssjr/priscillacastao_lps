@@ -2,7 +2,7 @@ import { neon } from '@neondatabase/serverless'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { defaults, type ContentValues } from './catalog'
+import { defaults, withPageDefaults, withoutPageDefaults, type ContentValues } from './catalog'
 
 
 export type Version = { id: string; date: string; label: string; values: ContentValues }
@@ -35,17 +35,18 @@ const directory = process.env.CMS_DATA_DIRECTORY || path.join(process.cwd(), '.c
 const initial = (): CmsState => ({ revision: 0, contentRevision: 0, draft: { ...defaults }, published: { ...defaults }, publishedAt: null, history: [], media: [], users: [], attempts: {} })
 let initialized: Promise<void> | undefined
 function database() { return process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null }
+const stored = (state: CmsState) => JSON.stringify({ ...state, draft: withoutPageDefaults(state.draft), published: withoutPageDefaults(state.published) })
 async function init() {
   const sql = database()
   if (sql) {
 
     await sql`CREATE TABLE IF NOT EXISTS priscilla_cms (id integer PRIMARY KEY, revision integer NOT NULL, state jsonb NOT NULL)`
     await sql`CREATE TABLE IF NOT EXISTS priscilla_media (id uuid PRIMARY KEY, mime text NOT NULL, bytes bytea NOT NULL)`
-    await sql`INSERT INTO priscilla_cms (id,revision,state) VALUES (1,0,${JSON.stringify(initial())}::jsonb) ON CONFLICT DO NOTHING`
+    await sql`INSERT INTO priscilla_cms (id,revision,state) VALUES (1,0,${stored(initial())}::jsonb) ON CONFLICT DO NOTHING`
   } else {
     if (process.env.NODE_ENV === 'production') throw new Error('Configure DATABASE_URL para armazenar o painel em produção.')
     await fs.mkdir(path.join(directory, 'media'), { recursive: true })
-    try { await fs.writeFile(path.join(directory, 'state.json'), JSON.stringify(initial()), { flag: 'wx', mode: 0o600 }) } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error }
+    try { await fs.writeFile(path.join(directory, 'state.json'), stored(initial()), { flag: 'wx', mode: 0o600 }) } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error }
   }
 }
 async function ready() { initialized ??= init(); try { await initialized } catch (error) { initialized = undefined; throw error } }
@@ -54,7 +55,7 @@ export async function readState(): Promise<CmsState> {
   const sql = database()
   const state = sql ? (await sql`SELECT state FROM priscilla_cms WHERE id=1`)[0].state as CmsState : JSON.parse(await fs.readFile(path.join(directory, 'state.json'), 'utf8')) as CmsState
   migrateUsers(state)
-  state.draft = { ...defaults, ...state.draft }; state.published = { ...defaults, ...state.published }
+  state.draft = withPageDefaults(state.draft); state.published = withPageDefaults(state.published)
   return state
 }
 let queue: Promise<unknown> = Promise.resolve()
@@ -66,11 +67,11 @@ export function mutateState<T>(change: (state: CmsState) => T | Promise<T>, cont
     if (contentChange) state.contentRevision++
     const sql = database()
     if (sql) {
-      const rows = await sql`UPDATE priscilla_cms SET state=${JSON.stringify(state)}::jsonb,revision=${state.revision} WHERE id=1 AND revision=${oldRevision} RETURNING id`
+      const rows = await sql`UPDATE priscilla_cms SET state=${stored(state)}::jsonb,revision=${state.revision} WHERE id=1 AND revision=${oldRevision} RETURNING id`
       if (!rows.length) throw new Error('O conteúdo mudou em outra janela. Atualize o painel antes de continuar.')
     } else {
       const temporary = path.join(directory, `${randomUUID()}.tmp`)
-      await fs.writeFile(temporary, JSON.stringify(state), { mode: 0o600 })
+      await fs.writeFile(temporary, stored(state), { mode: 0o600 })
       await fs.rename(temporary, path.join(directory, 'state.json'))
     }
     return result

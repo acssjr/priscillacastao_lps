@@ -6,7 +6,7 @@ import type { Media } from "@/lib/cms/store";
 import styles from "./admin-panel.module.css";
 type Asset = { src: string; name: string; width: number; height: number };
 const originals = Array.from(new Map(campaignIds.flatMap(id => {
-  const c = defaults[id]; return [c.hero.image, c.method.image, c.proof.poster, c.about.image].map(image => [image.src, { ...image, name: image.alt }] as const);
+  const c = defaults[id]; return [c.opening.image, c.roles.image, c.story.image].map(image => [image.src, { ...image, name: image.alt }] as const);
 })).values());
 export function MediaLibrary({ media, busy, onUpload, onChoose }: { media: Media[]; busy: boolean; onUpload: (file: File) => Promise<void>; onChoose?: (asset: Asset) => void }) {
   const [search, setSearch] = useState("");
